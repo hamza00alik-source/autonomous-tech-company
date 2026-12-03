@@ -4,13 +4,14 @@
 - [x] Independent repository created.
 - [x] Company identity and approval policy defined.
 - [x] Department catalogue and fail-closed model-routing scaffold added.
-- [ ] Run CI and validate repository build.
+- [x] Run CI and validate repository build.
 
 ## Stage 1 — Reliable operating core
 - [x] Local JSON task ledger and persistent approval queue with audit history (single-process development scaffold).
 - [ ] Budget and usage ledger with hard zero-cost policy.
 - [x] In-process department worker dispatcher with explicit capabilities and fail-closed approval proposals.
-- [ ] Provider adapters only after official verification and owner configuration.
+- [x] Persist execution outcomes and create pending approval records for proposed external actions.
+- [ ] Provider adapters only after official verification and owner configuration. (See `docs/FREE_MODEL_PROVIDER_REVIEW.md`; shortlist only.)
 - [ ] Automated tests and security review.
 
 ## Stage 2 — Research and product selection
