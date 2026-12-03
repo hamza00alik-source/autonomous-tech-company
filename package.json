@@ -6,7 +6,7 @@
   "description": "Free-first owner-supervised AI technology company foundation",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test",
+    "test": "tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm test"
   },
   "devDependencies": {
