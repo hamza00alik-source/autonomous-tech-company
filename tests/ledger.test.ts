@@ -49,3 +49,67 @@ test("concurrent writes through one ledger instance are serialized", async () =>
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+
+test("free usage reservations enforce request and unit quotas", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "company-ledger-"));
+  try {
+    const path = join(dir, "state.json");
+    const ledger = new CompanyLedger(path);
+    await ledger.reserveFreeUsage({
+      provider: "test-provider", model: "free-model", requestUnits: 40,
+      costUsd: 0, dailyRequestLimit: 2, dailyUnitLimit: 100
+    });
+    await ledger.reserveFreeUsage({
+      provider: "test-provider", model: "free-model", requestUnits: 50,
+      costUsd: 0, dailyRequestLimit: 2, dailyUnitLimit: 100
+    });
+    await assert.rejects(() => ledger.reserveFreeUsage({
+      provider: "test-provider", model: "free-model", requestUnits: 1,
+      costUsd: 0, dailyRequestLimit: 2, dailyUnitLimit: 100
+    }), /request quota/);
+    const reopened = new CompanyLedger(path);
+    const state = await reopened.snapshot();
+    assert.equal(state.usage.length, 2);
+    assert.equal(state.usage.reduce((sum, item) => sum + item.costUsd, 0), 0);
+    assert.equal(state.audit.filter(item => item.kind === "usage_reserved").length, 2);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("free usage reservation rejects paid or malformed requests", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "company-ledger-"));
+  try {
+    const ledger = new CompanyLedger(join(dir, "state.json"));
+    const base = {
+      provider: "test-provider", model: "free-model", requestUnits: 10,
+      costUsd: 0, dailyRequestLimit: 2, dailyUnitLimit: 100
+    };
+    await assert.rejects(() => ledger.reserveFreeUsage({ ...base, costUsd: 0.001 }), /zero-cost policy/);
+    await assert.rejects(() => ledger.reserveFreeUsage({ ...base, requestUnits: 0 }), /positive integer/);
+    assert.equal((await ledger.snapshot()).usage.length, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("concurrent reservations cannot oversubscribe one ledger instance", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "company-ledger-"));
+  try {
+    const ledger = new CompanyLedger(join(dir, "state.json"));
+    const input = {
+      provider: "test-provider", model: "free-model", requestUnits: 10,
+      costUsd: 0, dailyRequestLimit: 1, dailyUnitLimit: 10
+    };
+    const results = await Promise.allSettled([
+      ledger.reserveFreeUsage(input),
+      ledger.reserveFreeUsage(input)
+    ]);
+    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+    assert.equal(results.filter(result => result.status === "rejected").length, 1);
+    assert.equal((await ledger.snapshot()).usage.length, 1);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
