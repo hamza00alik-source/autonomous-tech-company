@@ -8,7 +8,7 @@
 
 ## Stage 1 — Reliable operating core
 - [x] Local JSON task ledger and persistent approval queue with audit history (single-process development scaffold).
-- [ ] Budget and usage ledger with hard zero-cost policy.
+- [x] Local free-usage reservation ledger with atomic per-model daily request/unit caps and paid-cost rejection (provider adapters must reserve before calling).
 - [x] In-process department worker dispatcher with explicit capabilities and fail-closed approval proposals.
 - [x] Persist execution outcomes and create pending approval records for proposed external actions.
 - [ ] Provider adapters only after official verification and owner configuration. (See `docs/FREE_MODEL_PROVIDER_REVIEW.md`; shortlist only.)
