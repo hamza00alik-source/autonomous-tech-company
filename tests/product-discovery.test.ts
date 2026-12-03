@@ -11,3 +11,17 @@ test('strong evidence passes all gates', () => { const result=assessOpportunity(
 test('incomplete evidence stays on hold', () => { assert.equal(assessOpportunity({ ...sample, evidence:sample.evidence.slice(0,1) }).decision,'hold_for_evidence'); });
 test('zero cost feasibility of zero rejects', () => { assert.equal(assessOpportunity({ ...sample, scores:{ ...sample.scores, zeroCostFeasibility:0 } }).decision,'reject'); });
 test('scores outside 0..5 throw', () => { assert.throws(() => scoreOpportunity({ ...sample.scores, pain:6 }),/expected 0..5/); });
+
+test('research case A remains on hold at 69 because competitor gap gate fails', () => {
+  const scores = { pain:4, frequency:4, underservedGap:2, willingnessToPay:3, organicAcquisition:3, mvpFeasibility:4, zeroCostFeasibility:4, legalPrivacyFeasibility:4 };
+  assert.equal(scoreOpportunity(scores),69);
+  const evidence = sample.evidence.map(item => ({ ...item }));
+  assert.equal(assessOpportunity({ ...sample, id:'supplier-statement-reconciliation', scores, evidence }).decision,'hold_for_evidence');
+});
+
+test('research case B scores 66 and remains on hold', () => {
+  const scores = { pain:4, frequency:4, underservedGap:2, willingnessToPay:2, organicAcquisition:3, mvpFeasibility:4, zeroCostFeasibility:4, legalPrivacyFeasibility:4 };
+  assert.equal(scoreOpportunity(scores),66);
+  const evidence = sample.evidence.map(item => ({ ...item }));
+  assert.equal(assessOpportunity({ ...sample, id:'shopify-supplier-cost-margin', scores, evidence }).decision,'hold_for_evidence');
+});
