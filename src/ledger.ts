@@ -1,12 +1,12 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
-import type { ApprovalRequest, ApprovalStatus, CompanyTask, ExecutionRecord, RiskLevel } from "./types.js";
+import type { ApprovalRequest, ApprovalStatus, CompanyTask, ExecutionRecord, RiskLevel, UsageReservation } from "./types.js";
 
 export interface AuditEvent {
   id: string;
   at: string;
-  kind: "task_created" | "approval_requested" | "approval_decided" | "execution_recorded";
+  kind: "task_created" | "approval_requested" | "approval_decided" | "execution_recorded" | "usage_reserved";
   recordId: string;
   detail: string;
 }
@@ -16,10 +16,11 @@ interface LedgerState {
   tasks: CompanyTask[];
   approvals: ApprovalRequest[];
   executions: ExecutionRecord[];
+  usage: UsageReservation[];
   audit: AuditEvent[];
 }
 
-const emptyState = (): LedgerState => ({ version: 1, tasks: [], approvals: [], executions: [], audit: [] });
+const emptyState = (): LedgerState => ({ version: 1, tasks: [], approvals: [], executions: [], usage: [], audit: [] });
 
 async function load(path: string): Promise<LedgerState> {
   try {
@@ -32,6 +33,7 @@ async function load(path: string): Promise<LedgerState> {
     if (!Array.isArray(state.tasks) || !Array.isArray(state.approvals) || !Array.isArray(state.audit)) throw new Error("Invalid ledger collections");
     // Version 1 ledgers created before execution history are upgraded in memory.
     if (!Array.isArray(state.executions)) state.executions = [];
+    if (!Array.isArray(state.usage)) state.usage = [];
     return state;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return emptyState();
@@ -137,9 +139,52 @@ export class CompanyLedger {
     });
   }
 
-  async snapshot(): Promise<{ tasks: CompanyTask[]; approvals: ApprovalRequest[]; executions: ExecutionRecord[]; audit: AuditEvent[] }> {
+  /**
+   * Atomically reserve free-tier usage before a provider call. Reservations are
+   * intentionally conservative: failed API attempts still consume the local
+   * allowance so concurrent workers cannot oversubscribe a published quota.
+   */
+  async reserveFreeUsage(input: {
+    provider: string;
+    model: string;
+    requestUnits: number;
+    costUsd: number;
+    dailyRequestLimit: number;
+    dailyUnitLimit: number;
+  }): Promise<UsageReservation> {
+    return this.transact(state => {
+      if (!input.provider.trim() || !input.model.trim()) throw new Error("Provider and model are required");
+      if (!Number.isSafeInteger(input.requestUnits) || input.requestUnits <= 0) throw new Error("requestUnits must be a positive integer");
+      if (!Number.isSafeInteger(input.dailyRequestLimit) || input.dailyRequestLimit <= 0) throw new Error("dailyRequestLimit must be a positive integer");
+      if (!Number.isSafeInteger(input.dailyUnitLimit) || input.dailyUnitLimit <= 0) throw new Error("dailyUnitLimit must be a positive integer");
+      if (input.costUsd !== 0) throw new Error("Paid usage is blocked by the zero-cost policy");
+
+      const reservedAt = new Date().toISOString();
+      const day = reservedAt.slice(0, 10);
+      const sameModelToday = state.usage.filter(item =>
+        item.provider === input.provider && item.model === input.model && item.reservedAt.slice(0, 10) === day
+      );
+      const usedUnits = sameModelToday.reduce((total, item) => total + item.requestUnits, 0);
+      if (sameModelToday.length + 1 > input.dailyRequestLimit) throw new Error("Daily free request quota would be exceeded");
+      if (usedUnits + input.requestUnits > input.dailyUnitLimit) throw new Error("Daily free usage-unit quota would be exceeded");
+
+      const reservation: UsageReservation = {
+        id: randomUUID(),
+        provider: input.provider,
+        model: input.model,
+        requestUnits: input.requestUnits,
+        costUsd: 0,
+        reservedAt
+      };
+      state.usage.push(reservation);
+      state.audit.push(event("usage_reserved", reservation.id, `${input.provider}/${input.model}:${input.requestUnits}`));
+      return reservation;
+    });
+  }
+
+  async snapshot(): Promise<{ tasks: CompanyTask[]; approvals: ApprovalRequest[]; executions: ExecutionRecord[]; usage: UsageReservation[]; audit: AuditEvent[] }> {
     await this.writeQueue;
     const state = await load(this.path);
-    return { tasks: state.tasks, approvals: state.approvals, executions: state.executions, audit: state.audit };
+    return { tasks: state.tasks, approvals: state.approvals, executions: state.executions, usage: state.usage, audit: state.audit };
   }
 }
