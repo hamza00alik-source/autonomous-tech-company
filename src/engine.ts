@@ -1,13 +1,11 @@
-import type { CompanyTask } from "./types.js";
+import type { CompanyTask, ExecutionRecord, PendingAction } from "./types.js";
+import { CompanyLedger } from "./ledger.js";
 import { requiresOwnerApproval } from "./policy.js";
 
 export interface WorkerResult {
   summary: string;
   artifacts?: Record<string, string>;
-  proposedActions?: Array<{
-    kind: "publish" | "send_message" | "spend_money" | "change_production";
-    description: string;
-  }>;
+  proposedActions?: PendingAction[];
 }
 
 export interface DepartmentWorker {
@@ -23,7 +21,7 @@ export interface ExecutionReport {
   status: "completed" | "approval_required" | "failed";
   summary: string;
   artifacts: Record<string, string>;
-  pendingApprovals: Array<{ kind: string; description: string }>;
+  pendingApprovals: PendingAction[];
 }
 
 const externalActionKinds = new Set(["publish", "send_message", "spend_money", "change_production"]);
@@ -35,6 +33,16 @@ const externalActionKinds = new Set(["publish", "send_message", "spend_money", "
 export class CompanyEngine {
   private readonly workers = new Map<string, DepartmentWorker>();
 
+  constructor(private readonly ledger?: CompanyLedger) {}
+
+  private async finalize(report: ExecutionReport): Promise<ExecutionReport> {
+    if (this.ledger) {
+      const record: Omit<ExecutionRecord, "id" | "completedAt"> = report;
+      await this.ledger.recordExecution(record);
+    }
+    return report;
+  }
+
   registerWorker(worker: DepartmentWorker): void {
     if (!worker.departmentId.trim()) throw new Error("Worker departmentId is required");
     if (this.workers.has(worker.departmentId)) throw new Error(`Worker already registered for ${worker.departmentId}`);
@@ -44,25 +52,25 @@ export class CompanyEngine {
   async execute(task: CompanyTask): Promise<ExecutionReport> {
     const worker = this.workers.get(task.department);
     if (!worker) {
-      return {
+      return this.finalize({
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: "No worker is registered for this department.",
         artifacts: {},
         pendingApprovals: []
-      };
+      });
     }
 
     if (!worker.capabilities.includes("execute_task")) {
-      return {
+      return this.finalize({
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: "Worker lacks the execute_task capability.",
         artifacts: {},
         pendingApprovals: []
-      };
+      });
     }
 
     try {
@@ -72,23 +80,23 @@ export class CompanyEngine {
       );
       const approvalRequired = requiresOwnerApproval(task) || pendingApprovals.length > 0;
 
-      return {
+      return this.finalize({
         taskId: task.id,
         departmentId: task.department,
         status: approvalRequired ? "approval_required" : "completed",
         summary: result.summary,
         artifacts: result.artifacts ?? {},
         pendingApprovals
-      };
+      });
     } catch (error) {
-      return {
+      return this.finalize({
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: error instanceof Error ? error.message : "Worker failed with an unknown error.",
         artifacts: {},
         pendingApprovals: []
-      };
+      });
     }
   }
 }
