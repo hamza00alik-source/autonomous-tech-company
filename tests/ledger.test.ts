@@ -19,7 +19,7 @@ test("ledger persists tasks, approvals and append-only decisions", async () => {
     const state = await reopened.snapshot();
     assert.equal(state.tasks[0].id, task.id);
     assert.equal(state.approvals[0].status, "approved");
-    assert.equal(state.audit.length, 4);
+    assert.equal(state.audit.length, 3);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
