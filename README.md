@@ -38,6 +38,6 @@ Never commit API keys, credentials, customer files, supplier invoices, or privat
 - Execution history and approval proposals: persisted by the local ledger when configured.
 - Zero-cost usage guard: local per-model daily request/unit reservations are implemented; not yet wired to a provider adapter.
 - Running agents: none.
-- Free inference provider shortlist: researched; no provider enabled or API-tested.
+- Gemini free-tier adapter: implemented and mock-tested; disabled pending owner verification of AI Studio free-tier access and no-billing status.
 - Product released: none.
 - Revenue: USD 0.
