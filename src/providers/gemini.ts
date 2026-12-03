@@ -69,6 +69,9 @@ export class GeminiFreeClient {
     }
     if (!prompt.trim()) throw new Error("Prompt must not be empty");
     if (prompt.length > 12_000) throw new Error("Prompt exceeds the 12,000-character safety limit");
+    if (options.systemInstruction && options.systemInstruction.length > 4_000) {
+      throw new Error("System instruction exceeds the 4,000-character safety limit");
+    }
 
     // Reserve one request before network access. A failed call still consumes
     // the local reservation so the adapter cannot oversubscribe its allowance.
@@ -86,7 +89,6 @@ export class GeminiFreeClient {
       generationConfig: { maxOutputTokens: this.config.maxOutputTokens }
     };
     if (options.systemInstruction?.trim()) {
-      if (options.systemInstruction.length > 4_000) throw new Error("System instruction exceeds the 4,000-character safety limit");
       body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
     }
 
