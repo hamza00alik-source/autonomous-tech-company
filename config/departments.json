@@ -1,0 +1,17 @@
+{
+  "departments": [
+    {"id":"ceo-office","name":"CEO Office","purpose":"Set priorities, coordinate work, enforce owner approvals.","permissions":["read_company_state","propose_tasks","prioritize"]},
+    {"id":"product-research","name":"Product Research","purpose":"Find customer problems, validate demand, assess competition.","permissions":["research_public_sources","draft_evidence_reports"]},
+    {"id":"product-management","name":"Product Management","purpose":"Turn validated opportunities into scoped requirements.","permissions":["draft_specs","propose_roadmaps"]},
+    {"id":"software-engineering","name":"Software Engineering","purpose":"Build and maintain company-owned software.","permissions":["create_code","run_local_checks"]},
+    {"id":"ai-research","name":"AI Research","purpose":"Evaluate model capabilities, costs, terms, and safe routing.","permissions":["research_public_model_docs","propose_provider_config"]},
+    {"id":"quality-assurance","name":"Quality Assurance","purpose":"Test correctness, reliability, accessibility, and regressions.","permissions":["run_tests","report_defects"]},
+    {"id":"cybersecurity","name":"Cybersecurity","purpose":"Review threats, secrets, permissions, and release risks.","permissions":["security_review","block_unsafe_release"]},
+    {"id":"marketing-growth","name":"Marketing & Growth","purpose":"Create inbound growth plans and draft public content.","permissions":["research_channels","draft_content"]},
+    {"id":"sales-distribution","name":"Sales & Distribution","purpose":"Research distribution channels and prepare product listings.","permissions":["research_channels","draft_listings"]},
+    {"id":"customer-support","name":"Customer Support","purpose":"Prepare support knowledge and draft customer replies.","permissions":["read_approved_support_data","draft_replies"]},
+    {"id":"finance","name":"Finance","purpose":"Track revenue, expenses, cash flow, and unit economics.","permissions":["read_financial_ledger","prepare_reports"]},
+    {"id":"operations","name":"Operations","purpose":"Maintain task records, procedures, and service health.","permissions":["read_operational_state","propose_changes"]},
+    {"id":"legal-compliance","name":"Legal & Compliance","purpose":"Flag legal, privacy, licensing, tax, and platform-policy issues.","permissions":["research_public_requirements","raise_compliance_flags"]}
+  ]
+}
