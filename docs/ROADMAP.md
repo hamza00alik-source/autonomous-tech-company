@@ -9,6 +9,7 @@
 ## Stage 1 — Reliable operating core
 - [x] Local JSON task ledger and persistent approval queue with audit history (single-process development scaffold).
 - [ ] Budget and usage ledger with hard zero-cost policy.
+- [x] In-process department worker dispatcher with explicit capabilities and fail-closed approval proposals.
 - [ ] Provider adapters only after official verification and owner configuration.
 - [ ] Automated tests and security review.
 
