@@ -11,7 +11,8 @@
 - [x] Local free-usage reservation ledger with atomic per-model daily request/unit caps and paid-cost rejection (provider adapters must reserve before calling).
 - [x] In-process department worker dispatcher with explicit capabilities and fail-closed approval proposals.
 - [x] Persist execution outcomes and create pending approval records for proposed external actions.
-- [ ] Provider adapters only after official verification and owner configuration. (See `docs/FREE_MODEL_PROVIDER_REVIEW.md`; shortlist only.)
+- [x] Gemini text-only free-tier adapter implemented with allowlist, no-billing confirmation gate, local quota reservation, and no fallback (mock-tested only; remains disabled).
+- [ ] Owner verifies actual AI Studio free-tier account, no linked billing, and live model quota before enabling. See `docs/GEMINI_ADAPTER.md`.
 - [ ] Automated tests and security review.
 
 ## Stage 2 — Research and product selection
