@@ -1,0 +1,34 @@
+# Roadmap
+
+## Stage 0 — Foundation
+- [x] Independent repository created.
+- [x] Company identity and approval policy defined.
+- [x] Department catalogue and fail-closed model-routing scaffold added.
+- [ ] Run CI and validate repository build.
+
+## Stage 1 — Reliable operating core
+- [ ] Task ledger and persistent state.
+- [ ] Approval queue with audit history.
+- [ ] Budget and usage ledger with hard zero-cost policy.
+- [ ] Provider adapters only after official verification and owner configuration.
+- [ ] Automated tests and security review.
+
+## Stage 2 — Research and product selection
+- [ ] Evidence-backed market research workflow.
+- [ ] Competitor and licensing review.
+- [ ] Validate buyer pain and willingness to pay.
+- [ ] Select one narrow product opportunity.
+
+## Stage 3 — Product delivery
+- [ ] Build a small useful product.
+- [ ] Add QA, documentation, accessibility, and security checks.
+- [ ] Prepare a release package for owner review.
+- [ ] Publish only after explicit approval.
+
+## Stage 4 — Revenue operations
+- [ ] Verify international payment and payout eligibility.
+- [ ] Track sales, refunds, fees, expenses, and net revenue.
+- [ ] Add approval-gated customer support.
+- [ ] Report verified income to owner.
+
+No paid infrastructure before explicit owner approval after revenue or a separate budget decision.
