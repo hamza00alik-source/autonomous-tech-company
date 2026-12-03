@@ -7,8 +7,7 @@
 - [ ] Run CI and validate repository build.
 
 ## Stage 1 — Reliable operating core
-- [ ] Task ledger and persistent state.
-- [ ] Approval queue with audit history.
+- [x] Local JSON task ledger and persistent approval queue with audit history (single-process development scaffold).
 - [ ] Budget and usage ledger with hard zero-cost policy.
 - [ ] Provider adapters only after official verification and owner configuration.
 - [ ] Automated tests and security review.
