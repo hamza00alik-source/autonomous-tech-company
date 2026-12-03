@@ -34,8 +34,9 @@ No model provider is enabled by default. See `config/models.json` and `.env.exam
 Never commit API keys, credentials, customer files, supplier invoices, or private business data. Use private runtime environment variables only after reviewing provider terms and account billing settings. The `*_FREE_CONFIRMED` flag is an owner assertion, not a guarantee against provider billing.
 
 ## Status
-- Repository foundation: being initialized.
+- Repository foundation and CI: committed; latest CI run passed.
+- Execution history and approval proposals: persisted by the local ledger when configured.
 - Running agents: none.
-- Verified free inference providers: none.
+- Free inference provider shortlist: researched; no provider enabled or API-tested.
 - Product released: none.
 - Revenue: USD 0.
