@@ -86,6 +86,7 @@ export class GeminiFreeClient {
       generationConfig: { maxOutputTokens: this.config.maxOutputTokens }
     };
     if (options.systemInstruction?.trim()) {
+      if (options.systemInstruction.length > 4_000) throw new Error("System instruction exceeds the 4,000-character safety limit");
       body.systemInstruction = { parts: [{ text: options.systemInstruction }] };
     }
 
