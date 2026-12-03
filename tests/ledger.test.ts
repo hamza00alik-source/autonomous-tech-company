@@ -34,3 +34,18 @@ test("unknown approval IDs are rejected", async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("concurrent writes through one ledger instance are serialized", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "company-ledger-"));
+  try {
+    const ledger = new CompanyLedger(join(dir, "state.json"));
+    await Promise.all(Array.from({ length: 12 }, (_, index) =>
+      ledger.createTask({ department: "operations", title: `Task ${index}`, description: "Concurrency check" })
+    ));
+    const state = await ledger.snapshot();
+    assert.equal(state.tasks.length, 12);
+    assert.equal(state.audit.length, 12);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
