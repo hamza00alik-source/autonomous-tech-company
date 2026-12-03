@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mayExecuteExternalAction, mayProcessConfidentialData, maySendCustomerMessage, mayUseModel, requiresOwnerApproval } from "../src/policy.js";
+import { selectModel } from "../src/model-router.js";
+test("external actions are blocked until approved", () => { assert.equal(mayExecuteExternalAction(null), false); assert.equal(mayExecuteExternalAction({id:"1",action:"publish",reason:"test",status:"pending"}), false); assert.equal(mayExecuteExternalAction({id:"1",action:"publish",reason:"test",status:"approved"}), true); });
+test("no customer message before approval", () => { assert.equal(maySendCustomerMessage(null), false); });
+test("medium and higher risk require approval", () => { assert.equal(requiresOwnerApproval({risk:"low",requiresOwnerApproval:false}), false); assert.equal(requiresOwnerApproval({risk:"medium",requiresOwnerApproval:false}), true); });
+test("unverified and paid-fallback models are rejected", () => { assert.equal(mayUseModel({enabled:true,freeConfirmed:false}), false); assert.equal(mayUseModel({enabled:true,freeConfirmed:true,paidFallback:true}), false); });
+test("router stops if no verified free model is enabled", () => { assert.throws(() => selectModel([{provider:"x",model:"x",baseUrl:"",freeConfirmed:false,enabled:false}]), /No verified free model/); });
+test("confidential data requires both approvals", () => { assert.equal(mayProcessConfidentialData({providerApprovedForConfidentialData:true,ownerApproved:false}), false); assert.equal(mayProcessConfidentialData({providerApprovedForConfidentialData:true,ownerApproved:true}), true); });
