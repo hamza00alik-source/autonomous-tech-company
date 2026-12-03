@@ -21,6 +21,7 @@
 - [x] Unit tests for scoring and decision logic.
 - [x] Research two narrow opportunities and record dated evidence.
 - [x] Score both opportunities and record hold decisions with failed gates.
+- [x] Screen mobile trade quoting/invoicing and reject generic clone due to direct focused competitor with free entry
 - [ ] Find a genuinely underserved buyer workflow and independently verify willingness to pay.
 - [ ] CEO selects one opportunity only after all build gates pass.
 
@@ -36,6 +37,6 @@
 - [ ] Add approval-gated customer support.
 - [ ] Report verified income to owner.
 
-CI was triggered for the second research commits on 3 Dec 2026; check the Actions run before treating those commits as validated. See [second research batch](OPPORTUNITY_RESEARCH_BATCH_2_2026-12-03.md).
+CI was triggered for the second research commits on 3 Dec 2026; check the Actions run before treating those commits as validated. See [second research batch](OPPORTUNITY_RESEARCH_BATCH_2_2026-12-03.md) and [third research batch](OPPORTUNITY_RESEARCH_BATCH_3_2026-12-03.md).
 
 No paid infrastructure before explicit owner approval after revenue or a separate budget decision.
