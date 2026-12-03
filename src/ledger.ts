@@ -1,12 +1,12 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
-import type { ApprovalRequest, ApprovalStatus, CompanyTask, RiskLevel } from "./types.js";
+import type { ApprovalRequest, ApprovalStatus, CompanyTask, ExecutionRecord, RiskLevel } from "./types.js";
 
 export interface AuditEvent {
   id: string;
   at: string;
-  kind: "task_created" | "approval_requested" | "approval_decided";
+  kind: "task_created" | "approval_requested" | "approval_decided" | "execution_recorded";
   recordId: string;
   detail: string;
 }
@@ -15,10 +15,11 @@ interface LedgerState {
   version: 1;
   tasks: CompanyTask[];
   approvals: ApprovalRequest[];
+  executions: ExecutionRecord[];
   audit: AuditEvent[];
 }
 
-const emptyState = (): LedgerState => ({ version: 1, tasks: [], approvals: [], audit: [] });
+const emptyState = (): LedgerState => ({ version: 1, tasks: [], approvals: [], executions: [], audit: [] });
 
 async function load(path: string): Promise<LedgerState> {
   try {
@@ -27,7 +28,11 @@ async function load(path: string): Promise<LedgerState> {
     if (!parsed || typeof parsed !== "object" || (parsed as LedgerState).version !== 1) {
       throw new Error("Unsupported or invalid ledger format");
     }
-    return parsed as LedgerState;
+    const state = parsed as LedgerState;
+    if (!Array.isArray(state.tasks) || !Array.isArray(state.approvals) || !Array.isArray(state.audit)) throw new Error("Invalid ledger collections");
+    // Version 1 ledgers created before execution history are upgraded in memory.
+    if (!Array.isArray(state.executions)) state.executions = [];
+    return state;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return emptyState();
     throw error;
@@ -112,9 +117,29 @@ export class CompanyLedger {
     });
   }
 
-  async snapshot(): Promise<{ tasks: CompanyTask[]; approvals: ApprovalRequest[]; audit: AuditEvent[] }> {
+  async recordExecution(input: Omit<ExecutionRecord, "id" | "completedAt">): Promise<ExecutionRecord> {
+    return this.transact(state => {
+      if (!state.tasks.some(task => task.id === input.taskId)) throw new Error("Cannot record execution for an unknown task");
+      const record: ExecutionRecord = { ...input, id: randomUUID(), completedAt: new Date().toISOString() };
+      state.executions.push(record);
+      for (const action of record.pendingApprovals) {
+        const approval: ApprovalRequest = {
+          id: randomUUID(),
+          action: action.kind,
+          reason: action.description,
+          status: "pending"
+        };
+        state.approvals.push(approval);
+        state.audit.push(event("approval_requested", approval.id, approval.action));
+      }
+      state.audit.push(event("execution_recorded", record.id, `${record.taskId}:${record.status}`));
+      return record;
+    });
+  }
+
+  async snapshot(): Promise<{ tasks: CompanyTask[]; approvals: ApprovalRequest[]; executions: ExecutionRecord[]; audit: AuditEvent[] }> {
     await this.writeQueue;
     const state = await load(this.path);
-    return { tasks: state.tasks, approvals: state.approvals, audit: state.audit };
+    return { tasks: state.tasks, approvals: state.approvals, executions: state.executions, audit: state.audit };
   }
 }
