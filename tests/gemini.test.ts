@@ -118,3 +118,19 @@ test("Gemini adapter does not call the provider after local quota is exhausted",
     assert.equal(calls, 1);
   });
 });
+
+
+test("Gemini adapter rejects oversized system instructions before reservation", async () => {
+  await withLedger(async ledger => {
+    const noCall = async () => { throw new Error("network must not be called"); };
+    const client = new GeminiFreeClient(config, ledger, noCall);
+    await assert.rejects(
+      () => client.generate("public prompt", {
+        dataClass: "public",
+        systemInstruction: "x".repeat(4_001)
+      }),
+      /System instruction exceeds/
+    );
+    assert.equal((await ledger.snapshot()).usage.length, 0);
+  });
+});
