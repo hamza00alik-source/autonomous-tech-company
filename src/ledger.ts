@@ -48,9 +48,21 @@ function event(kind: AuditEvent["kind"], recordId: string, detail: string): Audi
 /** Local JSON ledger for development. Keep its directory private; this is not a multi-process database. */
 export class CompanyLedger {
   private readonly path: string;
+  private writeQueue: Promise<void> = Promise.resolve();
 
   constructor(filePath = "./data/company-ledger.json") {
     this.path = resolve(filePath);
+  }
+
+  private transact<T>(change: (state: LedgerState) => T | Promise<T>): Promise<T> {
+    const operation = this.writeQueue.then(async () => {
+      const state = await load(this.path);
+      const result = await change(state);
+      await save(this.path, state);
+      return result;
+    });
+    this.writeQueue = operation.then(() => undefined, () => undefined);
+    return operation;
   }
 
   async createTask(input: {
@@ -60,7 +72,7 @@ export class CompanyLedger {
     risk?: RiskLevel;
     requiresOwnerApproval?: boolean;
   }): Promise<CompanyTask> {
-    const state = await load(this.path);
+    return this.transact(state => {
     const task: CompanyTask = {
       id: randomUUID(),
       department: input.department,
@@ -71,12 +83,12 @@ export class CompanyLedger {
     };
     state.tasks.push(task);
     state.audit.push(event("task_created", task.id, task.title));
-    await save(this.path, state);
     return task;
+    });
   }
 
   async requestApproval(input: { action: string; reason: string }): Promise<ApprovalRequest> {
-    const state = await load(this.path);
+    return this.transact(state => {
     const approval: ApprovalRequest = {
       id: randomUUID(),
       action: input.action,
@@ -85,22 +97,23 @@ export class CompanyLedger {
     };
     state.approvals.push(approval);
     state.audit.push(event("approval_requested", approval.id, approval.action));
-    await save(this.path, state);
     return approval;
+    });
   }
 
   async decideApproval(id: string, decision: Exclude<ApprovalStatus, "pending">): Promise<ApprovalRequest> {
-    const state = await load(this.path);
+    return this.transact(state => {
     const approval = state.approvals.find(item => item.id === id);
     if (!approval) throw new Error("Approval request not found");
     if (approval.status !== "pending") throw new Error("Approval decision is final and cannot be overwritten");
     approval.status = decision;
     state.audit.push(event("approval_decided", id, decision));
-    await save(this.path, state);
     return approval;
+    });
   }
 
   async snapshot(): Promise<{ tasks: CompanyTask[]; approvals: ApprovalRequest[]; audit: AuditEvent[] }> {
+    await this.writeQueue;
     const state = await load(this.path);
     return { tasks: state.tasks, approvals: state.approvals, audit: state.audit };
   }
