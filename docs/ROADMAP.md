@@ -19,11 +19,13 @@
 - [x] Evidence record schema and weighted opportunity scorecard.
 - [x] Mandatory evidence, differentiation, willingness-to-pay, organic acquisition, feasibility and legal/privacy gates.
 - [x] Unit tests for scoring and decision logic.
-- [ ] Apply scorecard to at least two narrow product opportunities with dated evidence.
+- [x] Research two narrow opportunities and record dated evidence.
+- [x] Score both opportunities and record hold decisions with failed gates.
+- [ ] Find a genuinely underserved buyer workflow and independently verify willingness to pay.
 - [ ] CEO selects one opportunity only after all build gates pass.
 
 ## Stage 3 — Product delivery
-- [ ] Build a small useful product.
+- [ ] Build a small useful product after a build-candidate decision.
 - [ ] Add QA, documentation, accessibility and security checks.
 - [ ] Prepare a release package for owner review.
 - [ ] Publish only after explicit approval.
