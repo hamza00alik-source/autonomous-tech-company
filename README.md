@@ -36,6 +36,7 @@ Never commit API keys, credentials, customer files, supplier invoices, or privat
 ## Status
 - Repository foundation and CI: committed; latest CI run passed.
 - Execution history and approval proposals: persisted by the local ledger when configured.
+- Zero-cost usage guard: local per-model daily request/unit reservations are implemented; not yet wired to a provider adapter.
 - Running agents: none.
 - Free inference provider shortlist: researched; no provider enabled or API-tested.
 - Product released: none.
