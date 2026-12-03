@@ -36,6 +36,6 @@
 - [ ] Add approval-gated customer support.
 - [ ] Report verified income to owner.
 
-Latest repository CI verified successful on 3 Dec 2026 after the second research commit. See [second research batch](OPPORTUNITY_RESEARCH_BATCH_2_2026-12-03.md).
+CI was triggered for the second research commits on 3 Dec 2026; check the Actions run before treating those commits as validated. See [second research batch](OPPORTUNITY_RESEARCH_BATCH_2_2026-12-03.md).
 
 No paid infrastructure before explicit owner approval after revenue or a separate budget decision.
