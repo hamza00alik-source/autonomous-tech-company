@@ -1,0 +1,10 @@
+{
+  "policy": {"defaultEnabled": false, "allowPaidProviders": false, "allowPaidFallback": false, "requireOwnerFreeConfirmation": true, "requireOfficialTermsReview": true},
+  "providers": [],
+  "notes": [
+    "No model provider or model ID is currently verified or enabled.",
+    "Before adding a provider, verify official pricing, Pakistan account eligibility, commercial-use terms, privacy/training terms, quota, and a live $0 test.",
+    "Never infer that a model is free from its name or a third-party list.",
+    "Do not configure paid fallback."
+  ]
+}
