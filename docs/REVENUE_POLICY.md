@@ -15,3 +15,6 @@ Target zero spend until revenue. No paid API, hosting, domain, advertising, mark
 
 ## Owner reporting
 Prioritize cash received, pending payouts, fees, refunds, expenses, net income, and evidence. If no transactions exist, report zero revenue.
+
+## Free inference usage
+The local ledger can reserve daily request/unit quota for a provider/model and rejects declared non-zero-cost usage. This is a development guard, not proof that a provider is free. A future adapter must verify the model's current official free terms, reserve quota before every call, and stop on quota or provider errors. No paid fallback is permitted.
