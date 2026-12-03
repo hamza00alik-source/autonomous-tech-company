@@ -51,26 +51,30 @@ export class CompanyEngine {
 
   async execute(task: CompanyTask): Promise<ExecutionReport> {
     const worker = this.workers.get(task.department);
+    let report: ExecutionReport;
+
     if (!worker) {
-      return this.finalize({
+      report = {
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: "No worker is registered for this department.",
         artifacts: {},
         pendingApprovals: []
-      });
+      };
+      return this.finalize(report);
     }
 
     if (!worker.capabilities.includes("execute_task")) {
-      return this.finalize({
+      report = {
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: "Worker lacks the execute_task capability.",
         artifacts: {},
         pendingApprovals: []
-      });
+      };
+      return this.finalize(report);
     }
 
     try {
@@ -79,24 +83,27 @@ export class CompanyEngine {
         externalActionKinds.has(action.kind)
       );
       const approvalRequired = requiresOwnerApproval(task) || pendingApprovals.length > 0;
-
-      return this.finalize({
+      report = {
         taskId: task.id,
         departmentId: task.department,
         status: approvalRequired ? "approval_required" : "completed",
         summary: result.summary,
         artifacts: result.artifacts ?? {},
         pendingApprovals
-      });
+      };
     } catch (error) {
-      return this.finalize({
+      report = {
         taskId: task.id,
         departmentId: task.department,
         status: "failed",
         summary: error instanceof Error ? error.message : "Worker failed with an unknown error.",
         artifacts: {},
         pendingApprovals: []
-      });
+      };
     }
+
+    // Keep persistence outside the worker catch: a ledger failure must not be
+    // misreported as a worker failure or trigger a second, misleading write.
+    return this.finalize(report);
   }
 }
