@@ -15,3 +15,12 @@ export interface ExecutionRecord {
   completedAt: string;
 }
 export interface ModelCandidate { provider: string; model: string; baseUrl: string; freeConfirmed: boolean; enabled: boolean; }
+
+export interface UsageReservation {
+  id: string;
+  provider: string;
+  model: string;
+  requestUnits: number;
+  costUsd: number;
+  reservedAt: string;
+}
