@@ -12,19 +12,14 @@ A compatible in-place update keeps app-private files (including the downloaded l
 
 Do not publish a signed release until one permanent keystore has been created and safely backed up. Never commit the keystore or its passwords to this repository.
 
-Create a long-lived Android signing key on a trusted computer with Android build tools / Java installed:
+AIIT's permanent signing keystore has already been generated and supplied to the owner in a private ZIP package. Use that exact `aiit-release.jks` file and the matching values in `github-secrets.txt`; do not generate a replacement key. Its alias is `aiitrelease`. In GitHub, open **Settings → Secrets and variables → Actions** and create these four repository secrets using the exact values from that file:
 
-```bash
-keytool -genkeypair -v -keystore aiit-release.jks -alias aiit-release -keyalg RSA -keysize 4096 -validity 10000
-base64 -w 0 aiit-release.jks
-```
-
-Keep the generated keystore file and passwords in a secure backup. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret** and create these four secrets:
-
-- `AIIT_RELEASE_KEYSTORE_BASE64`: the complete one-line base64 output
+- `AIIT_RELEASE_KEYSTORE_BASE64`: complete one-line base64 value
 - `AIIT_RELEASE_STORE_PASSWORD`: keystore password
-- `AIIT_RELEASE_KEY_ALIAS`: `aiit-release` (or the alias you chose)
+- `AIIT_RELEASE_KEY_ALIAS`: `aiitrelease`
 - `AIIT_RELEASE_KEY_PASSWORD`: key password
+
+Keep the JKS file and both passwords in a secure private backup. Never commit or share them. If any secret was entered incorrectly, correct it using the original private package; do not generate a new key.
 
 Do not share these values in issues, commits, chat, or workflow logs. The signed release workflow intentionally fails if any secret is missing.
 
