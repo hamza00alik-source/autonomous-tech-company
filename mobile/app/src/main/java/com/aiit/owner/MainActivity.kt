@@ -32,6 +32,16 @@ class MainActivity : Activity() {
     put("apiLevel", Build.VERSION.SDK_INT)
     put("abis", Build.SUPPORTED_ABIS.joinToString(", "))
     put("is64Bit", android.os.Process.is64Bit())
+    val supportsArm64Llama = Build.VERSION.SDK_INT >= 28 &&
+      android.os.Process.is64Bit() &&
+      Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
+    put("localLlamaRuntimeSupported", supportsArm64Llama)
+    put("localLlamaRuntimeReason", when {
+      Build.VERSION.SDK_INT < 28 -> "The planned native runtime requires Android 9 (API 28) or newer."
+      !android.os.Process.is64Bit() || Build.SUPPORTED_ABIS.none { it == "arm64-v8a" } ->
+        "The planned native runtime currently targets 64-bit ARM (arm64-v8a) only."
+      else -> "This phone meets the Android version and CPU architecture baseline; memory and speed still need testing."
+    })
     put("totalRamBytes", memory.totalMem)
     put("availableRamBytes", memory.availMem)
     put("availableStorageBytes", storage.availableBytes)
