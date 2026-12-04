@@ -108,10 +108,14 @@ class AppUpdater(private val activity: Activity, private val emit: (String, JSON
 
     private fun installDownloadedApk() {
         try {
-            val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-            manager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
-                if (!cursor.moveToFirst() || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
-                    error("The update download failed. Please retry.")
+            // A cached APK may be retried after the user returns from Android's install-permission screen
+            // or after the app process restarts. In those cases there is no active DownloadManager ID.
+            if (downloadId >= 0L) {
+                val manager = activity.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+                manager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
+                    if (!cursor.moveToFirst() || cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) != DownloadManager.STATUS_SUCCESSFUL) {
+                        error("The update download failed. Please retry.")
+                    }
                 }
             }
             val apk = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "AIIT-update.apk")
