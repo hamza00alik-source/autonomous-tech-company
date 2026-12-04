@@ -7,7 +7,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "evaluate:local": "tsx scripts/evaluate-local-model.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
