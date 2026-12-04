@@ -20,6 +20,7 @@ class MainActivity : Activity() {
  private lateinit var web: WebView
  private lateinit var aiBridge: AiModelBridge
  private lateinit var appUpdater: AppUpdater
+ private lateinit var researchBridge: PublicResearchBridge
  private var pendingBackup: String? = null
  private val createBackupRequest = 4101
  private val openBackupRequest = 4102
@@ -61,6 +62,8 @@ class MainActivity : Activity() {
   web.settings.allowFileAccess = true; web.settings.allowContentAccess = false
   web.settings.allowFileAccessFromFileURLs = false; web.settings.allowUniversalAccessFromFileURLs = false
   web.addJavascriptInterface(OwnerBridge(), "AndroidBridge")
+  researchBridge = PublicResearchBridge { name, payload -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onResearchEvent && window.onResearchEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) } }
+  web.addJavascriptInterface(researchBridge, "ResearchBridge")
   appUpdater = AppUpdater(this) { name, payload -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onUpdateEvent && window.onUpdateEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) } }
   web.addJavascriptInterface(appUpdater, "UpdateBridge")
   aiBridge = AiModelBridge(this) { name, payload ->
@@ -113,6 +116,7 @@ class MainActivity : Activity() {
 
  override fun onDestroy() {
   if (::appUpdater.isInitialized) appUpdater.close()
+  if (::researchBridge.isInitialized) researchBridge.close()
   if (::aiBridge.isInitialized) aiBridge.unloadModel()
   if (::web.isInitialized) web.destroy()
   super.onDestroy()
