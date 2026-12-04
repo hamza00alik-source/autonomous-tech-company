@@ -46,7 +46,7 @@ render();
 
 function aiEvent(name,data){
  const state=document.getElementById('aiState'), msg=document.getElementById('aiMessage'), progress=document.getElementById('aiProgress'), answer=document.getElementById('aiAnswer');
- if(name==='aiProgress'){progress.textContent='Downloading: '+data.percent+'% ('+(data.received/1048576).toFixed(0)+' / '+(data.total/1048576).toFixed(0)+' MB)';}
+ if(name==='aiProgress'){progress.textContent='Downloading: '+(data.percent===undefined?'':data.percent+'% · ')+(data.received/1048576).toFixed(0)+' MB'+(data.total>0?' / '+(data.total/1048576).toFixed(0)+' MB':' received');}
  else if(name==='aiStatus'){msg.textContent=data.message;state.textContent='Working…';}
  else if(name==='aiDownloaded'){state.textContent='Model downloaded';state.className='pill good';msg.textContent='Download complete. SHA-256: '+data.sha256;progress.textContent='';refreshAi();}
  else if(name==='aiReady'){state.textContent='AI model loaded';state.className='pill good';msg.textContent='AI is ready. Prompts run locally on this phone.';}
@@ -61,7 +61,13 @@ function refreshAi(){
  msg.textContent='Available RAM: '+(s.availableRamBytes/1073741824).toFixed(1)+' GB · Runtime '+(s.runtimeSupported?'supported':'not supported on this phone')+(s.downloaded?' · Model file: '+(s.modelBytes/1048576).toFixed(0)+' MB':'');
  }catch(e){document.getElementById('aiMessage').textContent='AI runtime is available only in the installed Android app.';}
 }
-function downloadAiModel(){if(confirm('Download the approximately 484 MB AI model over your internet connection?'))AiBridge.downloadModel();}
+function downloadAiModel(){
+ const state=document.getElementById('aiState'),msg=document.getElementById('aiMessage'),progress=document.getElementById('aiProgress');
+ state.textContent='Starting model download…';state.className='pill warn';
+ msg.textContent='Connecting to the free model host. Keep AIIT open while the model downloads.';
+ progress.textContent='Preparing download…';
+ try{AiBridge.downloadModel();}catch(e){state.textContent='Download could not start';msg.textContent='Android error: '+String(e);progress.textContent='';}
+}
 function loadAiModel(){AiBridge.loadModel();}
 function unloadAiModel(){AiBridge.unloadModel();}
 function askAi(){const p=document.getElementById('aiPrompt').value.trim();if(!p){alert('Enter an instruction first.');return;}document.getElementById('aiAnswer').textContent='AI is working locally…';AiBridge.generate(p);}
