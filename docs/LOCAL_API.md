@@ -42,6 +42,8 @@ The model servers must be local. The API will fail closed if any configured rout
 | GET | `/tasks` | Task and execution history |
 | GET | `/approvals` | Pending and decided approvals |
 | GET | `/audit` | Append-only audit events |
+| GET | `/research?q=...` | Free public-source discovery using Wikipedia and arXiv |
+| GET | `/integrations` | Explicit status of social, storefront, payment and messaging connections |
 | POST | `/tasks` | Create and optionally run a department draft |
 | POST | `/approvals/:id` | Record an owner approval/rejection decision |
 
@@ -52,6 +54,8 @@ All POST requests require `Authorization: Bearer $AIIT_OWNER_TOKEN` and JSON con
 - This is an in-process API. It has no durable background scheduler or multi-process queue.
 - The ledger is local JSON and is not suitable for concurrent multi-device operation.
 - Workers use small local models and produce drafts; they are not autonomous agents with tool access.
-- No web research connector, social OAuth, storefront, payment processor, customer acquisition channel, or verified revenue reconciliation is connected.
+- Public-source discovery is available through unauthenticated Wikipedia and arXiv endpoints. It is not a general web search engine, and retrieved text must be checked at source.
+- Social OAuth, storefront, payment processor, customer acquisition channel, and verified revenue reconciliation are not connected. `/integrations` reports these as not connected rather than implying they are live.
+- There is no automated publisher, outbound messaging executor, payment collection, or bank/Payoneer reconciliation.
 - The Android app does not yet call this API. This API currently runs on a Node.js host where local llama.cpp servers are available.
 - A passing build or API test does not prove model quality or physical-device compatibility.
