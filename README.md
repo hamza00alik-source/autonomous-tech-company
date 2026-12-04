@@ -32,3 +32,7 @@ See docs/CPU_MODEL_INTEGRATION.md, docs/MODEL_OPERATIONS.md, docs/DEPARTMENT_WOR
 - Live social accounts connected: none.
 - Product released: none.
 - Revenue: USD 0.
+
+## Local company API
+
+A loopback-only owner-controlled API is available via `npm run company:start`. It provides task submission, local worker dispatch when explicitly configured, approval records, audit history and a company summary. Mutating requests require a local owner token. It deliberately has no external-action executor. See [docs/LOCAL_API.md](docs/LOCAL_API.md). The API is not yet connected to the Android app and is not a hosted service.
