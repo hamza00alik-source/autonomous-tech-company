@@ -20,13 +20,13 @@ CEO Office; Product Research; Product Management; Software Engineering; AI Resea
 Departments are logical responsibilities, not separately deployed agents.
 
 ## Android owner app
-The initial Android owner console is in the mobile directory. It will provide local brand setup, social account signup links, campaign drafts, a lead/sales register, and owner approval records. It does not yet include model inference, autonomous background workers, live social OAuth integrations, automated publishing, messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
+The Android owner console is in the mobile directory. It provides local brand setup, social account signup links, campaign drafts, a lead/sales register, owner approval records, JSON backup/restore through Android's document picker, and local device-readiness diagnostics. It does not yet include model inference, autonomous background workers, live social OAuth integrations, automated publishing, messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
 
 ## CPU model system
 See docs/CPU_MODEL_INTEGRATION.md, docs/MODEL_OPERATIONS.md, docs/DEPARTMENT_WORKERS.md and training/README.md. Three compact model families are mapped across departments. All remain disabled until configured; model weights are not in Git.
 
 ## Verified status
-- Android source and APK build workflow: in progress; artifact must be verified before installation.
+- Android owner-console source: merged to main; APK build and artifact verified. The app is a debug test build, not a Play Store release.
 - Local model adapter and worker registry: implemented; weights not downloaded and inference not benchmarked.
 - Active autonomous workers: none verified.
 - Live social accounts connected: none.

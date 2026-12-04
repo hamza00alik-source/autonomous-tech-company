@@ -14,6 +14,8 @@
 - [x] Gemini text-only adapter with allowlist, no-billing confirmation gate and no fallback (mock-tested only; disabled).
 - [ ] Owner verifies actual AI Studio free-tier account, no linked billing and live model quota before enabling.
 - [ ] Further automated tests and security review.
+- [x] Android owner-console debug APK workflow, verified build artifact, local backup/restore, and local device-readiness diagnostics.
+- [ ] Integrate and benchmark one compatible on-device inference runtime; no runtime or model weights are bundled yet.
 
 ## Stage 2 — Research and product selection
 - [x] Evidence record schema and weighted opportunity scorecard.
