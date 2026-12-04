@@ -17,30 +17,32 @@ Build and own useful software products and intellectual property for internation
 ## Departments
 CEO Office; Product Research; Product Management; Software Engineering; AI Research; Quality Assurance; Cybersecurity; Marketing & Growth; Sales & Distribution; Customer Support; Finance; Operations; Legal & Compliance.
 
-Departments are logical responsibilities, not separate deployed agents. Model-backed workers can be instantiated from department routes, but require a running local inference server.
+Departments are logical responsibilities, not separate deployed agents. One model-backed worker per department can be instantiated by the local worker registry after local servers are installed and enabled.
 
 ## CPU model system
 - [CPU integration overview](docs/CPU_MODEL_INTEGRATION.md)
-- [Model operations and exact GGUF files](docs/MODEL_OPERATIONS.md)
+- [Model operations and setup](docs/MODEL_OPERATIONS.md)
+- [Department worker registration](docs/DEPARTMENT_WORKERS.md)
 - [CPU fine-tuning workflow](training/README.md)
 - Catalogue: config/local-models.json
 - Department routes: config/department-model-routing.json
 - Local inference adapter: src/providers/llama-cpp-local.ts
 - Department worker factory: src/department-workers.ts
-- Download helper: scripts/download-models.sh
-- Smoke evaluation: scripts/evaluate-local-model.ts
+- Runtime registration: src/local-company.ts
+- Model download/start/stop: npm run models:download, npm run models:start, npm run models:stop
+- Smoke evaluation: npm run evaluate:local
 
-Three compact model families are mapped across all 13 departments. All are disabled by default. No paid or remote fallback exists. Model weights are downloaded separately and must never be committed to Git.
+Three compact model families are mapped across all 13 departments. All remain disabled until explicitly configured. No paid or remote fallback exists. Model weights are downloaded separately and must never be committed to Git.
 
 ## Quick start
-Requires Node.js 20+ for code checks. Model inference additionally requires a compatible CPU machine, disk/RAM, Python Hugging Face CLI for downloads, and a locally built llama.cpp server.
+Requires Node.js 20+ for code checks. Model inference additionally requires a compatible CPU computer, disk/RAM, Python Hugging Face CLI and a locally built llama.cpp server.
 
 ```bash
 npm install
 npm run check
 ```
 
-For model setup, see [Model Operations](docs/MODEL_OPERATIONS.md). No model is enabled or downloaded automatically.
+See [Model Operations](docs/MODEL_OPERATIONS.md) for the local setup. No model is downloaded or started automatically.
 
 ## Product selection
 - [Product discovery and selection](docs/PRODUCT_DISCOVERY.md)
@@ -53,11 +55,11 @@ Two researched opportunities remain on hold (69/100 and 66/100). Neither has pas
 Never commit API keys, credentials, customer files, supplier invoices, private business data or model weights. Local inference is loopback-only. Workers produce drafts and have no external-action tools. Owner approval remains required for external communications, publishing, spending, refunds, customer commitments and production/security changes.
 
 ## Verified status
-- CPU adapter and department-worker factory: implemented; tests run in CI.
-- Three model download references and helper: implemented; weights not downloaded by GitHub.
-- Model smoke evaluation: implemented; no real model benchmark run yet.
+- Local adapter, model registry, department worker factory and registration helper: implemented; CI checks are pending for the final branch head.
+- Three GGUF download sources and local server scripts: implemented; weights not downloaded by GitHub.
+- Smoke evaluation: implemented; no real model benchmark run yet.
 - CPU LoRA training script: implemented as an optional local workflow; no training run or adapter produced.
-- Local inference server: not installed or running in this hosted repository environment.
+- Local inference servers: not installed or running in this hosted repository environment.
 - Active autonomous workers: none verified.
 - Product released: none.
 - Revenue: USD 0.
