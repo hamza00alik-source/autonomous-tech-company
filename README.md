@@ -20,7 +20,7 @@ CEO Office; Product Research; Product Management; Software Engineering; AI Resea
 Departments are logical responsibilities, not separately deployed agents.
 
 ## Android owner app
-The Android owner console is in the mobile directory. It provides local brand setup, social account signup links, campaign drafts, a lead/sales register, owner approval records, JSON backup/restore through Android's document picker, and local device-readiness diagnostics. It does not yet include model inference, autonomous background workers, live social OAuth integrations, automated publishing, messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
+The Android owner console is in the mobile directory. It provides local brand setup, social account signup links, campaign drafts, a lead/sales register, owner approval records, JSON backup/restore through Android's document picker, and local device-readiness diagnostics. It does not yet include connected social OAuth, automated publishing, outbound messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
 
 ## CPU model system
 See docs/CPU_MODEL_INTEGRATION.md, docs/MODEL_OPERATIONS.md, docs/DEPARTMENT_WORKERS.md and training/README.md. Three compact model families are mapped across departments. All remain disabled until configured; model weights are not in Git.
