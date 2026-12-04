@@ -40,6 +40,7 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
             var connection: HttpURLConnection? = null
             val temp = File(modelsDir, modelFile.name + ".part")
             try {
+                if (android.os.StatFs(context.filesDir.absolutePath).availableBytes < 650_000_000L) throw IllegalStateException("At least 650 MB free storage is required before downloading the model.")
                 emit("aiStatus", JSONObject().put("message", "Connecting to the free model host…"))
                 connection = (URL(modelUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 20_000; readTimeout = 60_000; instanceFollowRedirects = true
