@@ -17,49 +17,18 @@ Build and own useful software products and intellectual property for internation
 ## Departments
 CEO Office; Product Research; Product Management; Software Engineering; AI Research; Quality Assurance; Cybersecurity; Marketing & Growth; Sales & Distribution; Customer Support; Finance; Operations; Legal & Compliance.
 
-Departments are logical responsibilities, not separate deployed agents. One model-backed worker per department can be instantiated by the local worker registry after local servers are installed and enabled.
+Departments are logical responsibilities, not separately deployed agents.
+
+## Android owner app
+The initial Android owner console is in the mobile directory. It will provide local brand setup, social account signup links, campaign drafts, a lead/sales register, and owner approval records. It does not yet include model inference, autonomous background workers, live social OAuth integrations, automated publishing, messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
 
 ## CPU model system
-- [CPU integration overview](docs/CPU_MODEL_INTEGRATION.md)
-- [Model operations and setup](docs/MODEL_OPERATIONS.md)
-- [Department worker registration](docs/DEPARTMENT_WORKERS.md)
-- [CPU fine-tuning workflow](training/README.md)
-- Catalogue: config/local-models.json
-- Department routes: config/department-model-routing.json
-- Local inference adapter: src/providers/llama-cpp-local.ts
-- Department worker factory: src/department-workers.ts
-- Runtime registration: src/local-company.ts
-- Model download/start/stop: npm run models:download, npm run models:start, npm run models:stop
-- Smoke evaluation: npm run evaluate:local
-
-Three compact model families are mapped across all 13 departments. All remain disabled until explicitly configured. No paid or remote fallback exists. Model weights are downloaded separately and must never be committed to Git.
-
-## Quick start
-Requires Node.js 20+ for code checks. Model inference additionally requires a compatible CPU computer, disk/RAM, Python Hugging Face CLI and a locally built llama.cpp server.
-
-```bash
-npm install
-npm run check
-```
-
-See [Model Operations](docs/MODEL_OPERATIONS.md) for the local setup. No model is downloaded or started automatically.
-
-## Product selection
-- [Product discovery and selection](docs/PRODUCT_DISCOVERY.md)
-- [Opportunity research and CEO assessment (3 Dec 2026)](docs/OPPORTUNITY_RESEARCH_2026-12-03.md)
-- Structured evidence: research/opportunities-2026-12-03.json
-
-Two researched opportunities remain on hold (69/100 and 66/100). Neither has passed the competitor-gap gate; one also lacks a credible willingness-to-pay signal. No product build is authorized.
-
-## Security
-Never commit API keys, credentials, customer files, supplier invoices, private business data or model weights. Local inference is loopback-only. Workers produce drafts and have no external-action tools. Owner approval remains required for external communications, publishing, spending, refunds, customer commitments and production/security changes.
+See docs/CPU_MODEL_INTEGRATION.md, docs/MODEL_OPERATIONS.md, docs/DEPARTMENT_WORKERS.md and training/README.md. Three compact model families are mapped across departments. All remain disabled until configured; model weights are not in Git.
 
 ## Verified status
-- Local adapter, model registry, department worker factory and registration helper: implemented; CI checks are pending for the final branch head.
-- Three GGUF download sources and local server scripts: implemented; weights not downloaded by GitHub.
-- Smoke evaluation: implemented; no real model benchmark run yet.
-- CPU LoRA training script: implemented as an optional local workflow; no training run or adapter produced.
-- Local inference servers: not installed or running in this hosted repository environment.
+- Android source and APK build workflow: in progress; artifact must be verified before installation.
+- Local model adapter and worker registry: implemented; weights not downloaded and inference not benchmarked.
 - Active autonomous workers: none verified.
+- Live social accounts connected: none.
 - Product released: none.
 - Revenue: USD 0.
