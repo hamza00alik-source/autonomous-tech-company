@@ -47,7 +47,7 @@ test("local adapter refuses confidential prompts", async () => {
     throw new Error("fetch must not be called");
   });
   await assert.rejects(
-    () => client.generate("private data", { dataClass: "confidential" as "public" }),
+    () => client.generate("private data", { dataClass: "confidential" }),
     /Only public or non-confidential/
   );
 });
