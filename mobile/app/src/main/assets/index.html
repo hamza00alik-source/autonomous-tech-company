@@ -13,6 +13,7 @@ body{margin:0;background:#0b1020;color:#eef3ff;font:15px system-ui}header{paddin
  <div id="aiState" class="pill warn">Checking model…</div><div id="aiProgress" class="hint" style="margin:10px 0"></div>
  <div class="actions"><button class="primary" onclick="downloadAiModel()">Download AI model</button><button onclick="loadAiModel()">Load model</button><button onclick="unloadAiModel()">Unload</button></div>
  <p id="aiMessage" class="hint">Model weights are not included in the APK. Download happens only when you tap the button.</p></div>
+ <div class="card"><h3>Department AI workers</h3><p class="hint">Each department runs its role prompt through the same loaded local model, one task at a time. These are on-demand AI workers, not always-on background agents.</p><label>Department</label><select id="aiDepartment"><option>CEO Office</option><option>Product Research</option><option>Product Management</option><option>Software Engineering</option><option>AI Research</option><option>QA</option><option>Cybersecurity</option><option>Marketing &amp; Growth</option><option>Sales &amp; Distribution</option><option>Customer Support</option><option>Finance</option><option>Operations</option><option>Legal &amp; Compliance</option></select><label>Task for this department</label><textarea id="departmentPrompt" placeholder="Describe the work to perform…"></textarea><button class="primary" onclick="runDepartmentAi()">Run department worker</button><div id="departmentAnswer" style="white-space:pre-wrap;margin-top:14px"></div></div>
  <div class="card"><h3>Talk to AIIT</h3><label>Your instruction</label><textarea id="aiPrompt" placeholder="Ask AIIT to research, plan, analyze or draft something…"></textarea><button class="primary" onclick="askAi()">Run on-device AI</button><div id="aiAnswer" style="white-space:pre-wrap;margin-top:14px"></div></div>
 </section></main><footer class="muted" style="text-align:center;padding:20px">AIIT · Local-first owner console · No paid services</footer>
 <script>
@@ -48,7 +49,7 @@ function aiEvent(name,data){
  else if(name==='aiStatus'){msg.textContent=data.message;state.textContent='Working…';}
  else if(name==='aiDownloaded'){state.textContent='Model downloaded';state.className='pill good';msg.textContent='Download complete. SHA-256: '+data.sha256;progress.textContent='';refreshAi();}
  else if(name==='aiReady'){state.textContent='AI model loaded';state.className='pill good';msg.textContent='AI is ready. Prompts run locally on this phone.';}
- else if(name==='aiAnswer'){state.textContent='AI response ready';state.className='pill good';msg.textContent='Local inference completed.';answer.textContent=data.text;}
+ else if(name==='aiAnswer'){state.textContent='AI response ready';state.className='pill good';msg.textContent='Local inference completed.';answer.textContent=data.text;const da=document.getElementById('departmentAnswer');if(da&&data.department){da.textContent=data.department+' response:\\n\\n'+data.text;}}
  else if(name==='aiUnloaded'){state.textContent='Model unloaded';state.className='pill warn';msg.textContent='The model has been unloaded from memory.';}
  else if(name==='aiError'){state.textContent='AI unavailable';state.className='pill warn';msg.textContent=data.message;alert(data.message);}
 }
@@ -62,7 +63,7 @@ function refreshAi(){
 function downloadAiModel(){if(confirm('Download the approximately 484 MB AI model over your internet connection?'))AiBridge.downloadModel();}
 function loadAiModel(){AiBridge.loadModel();}
 function unloadAiModel(){AiBridge.unloadModel();}
-function askAi(){const p=document.getElementById('aiPrompt').value.trim();if(!p){alert('Enter an instruction first.');return;}document.getElementById('aiAnswer').textContent='AI is working locally…';AiBridge.generate(p);}
+function askAi(){const p=document.getElementById('aiPrompt').value.trim();if(!p){alert('Enter an instruction first.');return;}document.getElementById('aiAnswer').textContent='AI is working locally…';AiBridge.generate(p);}\nfunction runDepartmentAi(){const p=document.getElementById('departmentPrompt').value.trim();if(!p){alert('Enter a department task first.');return;}document.getElementById('departmentAnswer').textContent='Department worker is running locally…';AiBridge.runDepartmentTask(document.getElementById('aiDepartment').value,p);}
 document.querySelector('[data-tab="ai"]').addEventListener('click',refreshAi);
 
 </script></body></html>

@@ -96,15 +96,42 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
     }
 
     @JavascriptInterface fun generate(prompt: String) {
+        submitPrompt("AIIT Assistant", "You are AIIT, a helpful assistant for the company's internal research, planning and drafting. Be accurate, concise and honest. Never claim an external action has been completed.", prompt)
+    }
+
+    @JavascriptInterface fun runDepartmentTask(department: String, task: String) {
+        val roles = mapOf(
+            "CEO Office" to "You are AIIT's CEO Office analyst. Prioritize strategy, measurable outcomes, risks, and owner approvals.",
+            "Product Research" to "You are AIIT's product research analyst. Compare user problems, evidence, competitors, and opportunity risks. Cite uncertainty.",
+            "Product Management" to "You are AIIT's product manager. Turn requests into scoped requirements, priorities, acceptance criteria, and milestones.",
+            "Software Engineering" to "You are AIIT's software engineer. Produce practical, secure implementation guidance and testable code suggestions.",
+            "AI Research" to "You are AIIT's AI research specialist. Evaluate open models, licenses, hardware needs, and reproducible benchmarks.",
+            "QA" to "You are AIIT's QA specialist. Identify edge cases, create test plans, and report defects without claiming tests were run.",
+            "Cybersecurity" to "You are AIIT's security analyst. Threat-model systems, recommend defensive controls, and never bypass security.",
+            "Marketing & Growth" to "You are AIIT's marketing strategist. Draft evidence-led positioning, content, and inbound growth plans; do not publish.",
+            "Sales & Distribution" to "You are AIIT's sales analyst. Qualify opportunities and draft offers; do not contact customers or commit to terms.",
+            "Customer Support" to "You are AIIT's customer support drafter. Prepare empathetic, accurate responses; do not send them.",
+            "Finance" to "You are AIIT's finance analyst. Prepare budgets and reconciliations; never invent transactions or claim verified income.",
+            "Operations" to "You are AIIT's operations planner. Create practical workflows, checklists, and status reports.",
+            "Legal & Compliance" to "You are AIIT's compliance assistant. Flag legal and policy risks and distinguish general information from legal advice."
+        )
+        val system = roles[department] ?: run {
+            emit("aiError", JSONObject().put("message", "Unknown AIIT department."))
+            return
+        }
+        submitPrompt(department, system + " You may prepare drafts and recommendations only. External actions always require owner approval.", task)
+    }
+
+    private fun submitPrompt(label: String, system: String, prompt: String) {
         if (!busy.compareAndSet(false, true)) { emit("aiError", JSONObject().put("message", "AI is busy. Wait for the current task.")); return }
         executor.execute {
             try {
-                if (!loaded) throw IllegalStateException("Load the model before chatting.")
-                if (prompt.isBlank() || prompt.length > 4000) throw IllegalArgumentException("Enter a prompt up to 4,000 characters.")
-                emit("aiStatus", JSONObject().put("message", "AI is thinking on this phone…"))
-                val formatted = "<|im_start|>system\nYou are AIIT, a helpful assistant for the company's internal research, planning and drafting. Be accurate, concise and honest. Never claim an external action has been completed.\n<|im_end|>\n<|im_start|>user\n" + prompt + "\n<|im_end|>\n<|im_start|>assistant\n"
+                if (!loaded) throw IllegalStateException("Load the model before running AI tasks.")
+                if (prompt.isBlank() || prompt.length > 4000) throw IllegalArgumentException("Enter a task up to 4,000 characters.")
+                emit("aiStatus", JSONObject().put("message", label + " is thinking on this phone…"))
+                val formatted = "<|im_start|>system\\n" + system + "\\n<|im_end|>\\n<|im_start|>user\\n" + prompt + "\\n<|im_end|>\\n<|im_start|>assistant\\n"
                 val answer = NativeLlm.nativeGenerate(formatted, 160)
-                emit("aiAnswer", JSONObject().put("text", answer))
+                emit("aiAnswer", JSONObject().put("department", label).put("text", answer))
             } catch (e: Exception) { emit("aiError", JSONObject().put("message", e.message ?: "AI inference failed.")) }
             finally { busy.set(false) }
         }
