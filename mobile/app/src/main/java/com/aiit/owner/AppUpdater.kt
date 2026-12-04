@@ -80,8 +80,15 @@ class AppUpdater(private val activity: Activity, private val emit: (String, JSON
                 val url = latestApkUrl ?: error("Check for updates first.")
                 val existingApk = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "AIIT-update.apk")
                 if (existingApk.isFile && existingApk.length() > 1_000_000L) {
-                    installDownloadedApk()
-                    return@runOnUiThread
+                    val existingInfo = activity.packageManager.getPackageArchiveInfo(existingApk.absolutePath, 0)
+                    val installedInfo = activity.packageManager.getPackageInfo(activity.packageName, 0)
+                    val installedCode = if (Build.VERSION.SDK_INT >= 28) installedInfo.longVersionCode else installedInfo.versionCode.toLong()
+                    val existingCode = if (existingInfo == null) -1L else if (Build.VERSION.SDK_INT >= 28) existingInfo.longVersionCode else existingInfo.versionCode.toLong()
+                    if (existingInfo?.packageName == activity.packageName && existingCode > installedCode) {
+                        installDownloadedApk()
+                        return@runOnUiThread
+                    }
+                    existingApk.delete()
                 }
                 val request = DownloadManager.Request(Uri.parse(url))
                     .setTitle("AIIT app update")
