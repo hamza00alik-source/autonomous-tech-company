@@ -14,13 +14,35 @@ Build and own useful software products and intellectual property for internation
 - Never claim a provider, agent, product, deployment, customer or revenue is live until verified.
 - If free quota is unavailable or exhausted, stop; never fall back to paid usage.
 
-## Current stage
-Foundation, execution scaffolding and evidence-based product discovery. No running autonomous workforce, connected live model provider, deployed service, published product or revenue system is claimed.
-
 ## Departments
 CEO Office; Product Research; Product Management; Software Engineering; AI Research; Quality Assurance; Cybersecurity; Marketing & Growth; Sales & Distribution; Customer Support; Finance; Operations; Legal & Compliance.
 
-Departments are logical responsibilities, not separate deployed agents. Start with a coordinator and shared worker pool; expand only when real workloads justify it.
+Departments are logical responsibilities, not separate deployed agents. One model-backed worker per department can be instantiated by the local worker registry after local servers are installed and enabled.
+
+## CPU model system
+- [CPU integration overview](docs/CPU_MODEL_INTEGRATION.md)
+- [Model operations and setup](docs/MODEL_OPERATIONS.md)
+- [Department worker registration](docs/DEPARTMENT_WORKERS.md)
+- [CPU fine-tuning workflow](training/README.md)
+- Catalogue: config/local-models.json
+- Department routes: config/department-model-routing.json
+- Local inference adapter: src/providers/llama-cpp-local.ts
+- Department worker factory: src/department-workers.ts
+- Runtime registration: src/local-company.ts
+- Model download/start/stop: npm run models:download, npm run models:start, npm run models:stop
+- Smoke evaluation: npm run evaluate:local
+
+Three compact model families are mapped across all 13 departments. All remain disabled until explicitly configured. No paid or remote fallback exists. Model weights are downloaded separately and must never be committed to Git.
+
+## Quick start
+Requires Node.js 20+ for code checks. Model inference additionally requires a compatible CPU computer, disk/RAM, Python Hugging Face CLI and a locally built llama.cpp server.
+
+```bash
+npm install
+npm run check
+```
+
+See [Model Operations](docs/MODEL_OPERATIONS.md) for the local setup. No model is downloaded or started automatically.
 
 ## Product selection
 - [Product discovery and selection](docs/PRODUCT_DISCOVERY.md)
@@ -29,23 +51,15 @@ Departments are logical responsibilities, not separate deployed agents. Start wi
 
 Two researched opportunities remain on hold (69/100 and 66/100). Neither has passed the competitor-gap gate; one also lacks a credible willingness-to-pay signal. No product build is authorized.
 
-## Quick start
-Requires Node.js 20+.
-```bash
-npm install
-npm run check
-```
-No model provider is enabled by default. See config/models.json and .env.example.
-
 ## Security
-Never commit API keys, credentials, customer files, supplier invoices or private business data. Use private runtime environment variables only after reviewing provider terms and account billing settings. The *_FREE_CONFIRMED flag is an owner assertion, not a guarantee against provider billing.
+Never commit API keys, credentials, customer files, supplier invoices, private business data or model weights. Local inference is loopback-only. Workers produce drafts and have no external-action tools. Owner approval remains required for external communications, publishing, spending, refunds, customer commitments and production/security changes.
 
-## Status
-- Repository foundation and CI: established; latest product research commits awaiting CI verification.
-- Execution history and approval proposals: local ledger scaffold when configured.
-- Zero-cost usage guard: local per-model daily reservations; not a provider quota guarantee.
-- Running agents: none.
-- Gemini adapter: mock-tested; disabled pending owner verification of free-tier access and no-billing status.
-- Product discovery: scorecard, mandatory gates, research evidence and tests implemented.
+## Verified status
+- Local adapter, model registry, department worker factory and registration helper: implemented; CI checks are pending for the final branch head.
+- Three GGUF download sources and local server scripts: implemented; weights not downloaded by GitHub.
+- Smoke evaluation: implemented; no real model benchmark run yet.
+- CPU LoRA training script: implemented as an optional local workflow; no training run or adapter produced.
+- Local inference servers: not installed or running in this hosted repository environment.
+- Active autonomous workers: none verified.
 - Product released: none.
 - Revenue: USD 0.

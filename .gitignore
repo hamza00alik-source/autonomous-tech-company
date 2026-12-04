@@ -6,4 +6,9 @@ coverage/
 !.env.example
 *.sqlite
 *.db
+models/
+.aiit-model-logs/
+aiit-coder-lora/
+training-data/
+evaluation-results/
 .DS_Store

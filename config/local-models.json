@@ -1,0 +1,62 @@
+{
+  "runtime": {
+    "id": "llama.cpp-server",
+    "enabled": false,
+    "gpuRequired": false,
+    "enabledOnlyAfterOwnerSetup": true,
+    "notes": "Run three local llama-server processes, one per model, bound only to 127.0.0.1. No server is started automatically."
+  },
+  "models": [
+    {
+      "id": "qwen3-0.6b-instruct-q4",
+      "displayName": "Qwen3-0.6B-Instruct Q4_K_M",
+      "baseUrl": "http://127.0.0.1:8081",
+      "upstreamCode": "https://github.com/QwenLM/Qwen3",
+      "weights": "https://huggingface.co/Qwen/Qwen3-0.6B",
+      "ggufRepository": "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF",
+      "ggufFile": "Qwen3-0.6B-Q4_K_M.gguf",
+      "approximateSizeMB": 484,
+      "license": "Apache-2.0 upstream checkpoint; verify quantized conversion repository terms",
+      "quantization": "Q4_K_M",
+      "purpose": "General reasoning, planning, research synthesis, structured drafting",
+      "defaultEnabled": false
+    },
+    {
+      "id": "qwen2.5-coder-0.5b-instruct-q4",
+      "displayName": "Qwen2.5-Coder-0.5B-Instruct Q4_K_M",
+      "baseUrl": "http://127.0.0.1:8082",
+      "upstreamCode": "https://github.com/QwenLM/Qwen2.5-Coder",
+      "weights": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "ggufRepository": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+      "ggufFile": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+      "approximateSizeMB": 491,
+      "license": "Apache-2.0 upstream checkpoint; verify quantized conversion repository terms",
+      "quantization": "Q4_K_M",
+      "purpose": "Code drafting, code explanation, test generation and code review assistance",
+      "defaultEnabled": false
+    },
+    {
+      "id": "smollm2-360m-instruct-q4",
+      "displayName": "SmolLM2-360M-Instruct Q4_K_M",
+      "baseUrl": "http://127.0.0.1:8083",
+      "upstreamCode": "https://github.com/huggingface/smollm",
+      "weights": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct",
+      "ggufRepository": "https://huggingface.co/lmstudio-community/SmolLM2-360M-Instruct-GGUF",
+      "ggufFile": "SmolLM2-360M-Instruct-Q4_K_M.gguf",
+      "approximateSizeMB": 271,
+      "license": "Apache-2.0 upstream checkpoint; verify quantized conversion repository terms",
+      "quantization": "Q4_K_M",
+      "purpose": "Lightweight classification, extraction, short summaries and routine drafts",
+      "defaultEnabled": false
+    }
+  ],
+  "policy": {
+    "allowRemoteEndpoints": false,
+    "allowPaidFallback": false,
+    "autoDownloadWeights": false,
+    "autoStartRuntime": false,
+    "requireEvaluationBeforeProduction": true,
+    "stopIfModelMissing": true,
+    "neverCommitModelWeights": true
+  }
+}
