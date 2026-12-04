@@ -8,7 +8,10 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "check": "npm run typecheck && npm test",
-    "evaluate:local": "tsx scripts/evaluate-local-model.ts"
+    "evaluate:local": "tsx scripts/evaluate-local-model.ts",
+    "models:download": "bash scripts/download-models.sh",
+    "models:start": "bash scripts/run-cpu-servers.sh",
+    "models:stop": "bash scripts/stop-cpu-servers.sh"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
