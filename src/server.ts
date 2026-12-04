@@ -7,6 +7,7 @@ import { registerLocalDepartmentWorkers, type LocalCompanyModel } from "./local-
 import type { DepartmentRoutes } from "./department-workers.js";
 import type { RiskLevel } from "./types.js";
 import { searchPublicSources } from "./public-research.js";
+import { LocalWorkerLoop } from "./worker-loop.js";
 
 const MAX_BODY = 16_384;
 const HOST = process.env.AIIT_HOST ?? "127.0.0.1";
@@ -14,6 +15,7 @@ const PORT = Number(process.env.AIIT_PORT ?? "8787");
 const OWNER_TOKEN = process.env.AIIT_OWNER_TOKEN ?? "";
 const ledger = new CompanyLedger(process.env.AIIT_LEDGER_PATH ?? "./data/company-ledger.json");
 const engine = new CompanyEngine(ledger);
+const workerLoop = new LocalWorkerLoop(engine, ledger);
 let workersReady = false;
 
 async function configureWorkers(): Promise<void> {
@@ -68,6 +70,8 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     const state = await ledger.snapshot();
     return send(res, 200, {
       tasks: state.tasks.length,
+      queuedTasks: state.tasks.filter(task => !state.executions.some(item => item.taskId === task.id)).length,
+      localWorkersReady: workersReady,
       executions: state.executions.length,
       completed: state.executions.filter(item => item.status === "completed").length,
       failed: state.executions.filter(item => item.status === "failed").length,
@@ -79,6 +83,15 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (req.method === "GET" && url.pathname === "/tasks") {
     const state = await ledger.snapshot();
     return send(res, 200, { tasks: state.tasks, executions: state.executions });
+  }
+  if (req.method === "GET" && url.pathname === "/queue") {
+    const state = await ledger.snapshot();
+    const finished = new Set(state.executions.map(item => item.taskId));
+    return send(res, 200, {
+      workersReady,
+      queued: state.tasks.filter(task => !finished.has(task.id)),
+      note: workersReady ? "Queued tasks are processed by the local worker loop." : "Tasks are safely stored; configure all local model endpoints to enable processing."
+    });
   }
   if (req.method === "GET" && url.pathname === "/approvals") {
     const state = await ledger.snapshot();
@@ -117,8 +130,8 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
       return send(res, 400, { error: "Valid department, title, description and risk are required." });
     }
     const task = await ledger.createTask({ department, title, description, risk, requiresOwnerApproval: input.requiresOwnerApproval !== false });
-    const report = workersReady ? await engine.execute(task) : null;
-    return send(res, 201, { task, report, note: report ? "Worker output is a draft only; no external action was executed." : "Task saved. Local workers are not enabled." });
+    if (workersReady) void workerLoop.tick().catch(error => process.stderr.write("AIIT queue error: " + (error instanceof Error ? error.message : "unknown") + "\n"));
+    return send(res, 201, { task, report: null, queueStatus: workersReady ? "queued" : "waiting_for_local_workers", note: "Task is stored first. When local workers run, they produce drafts only; no external action is executed." });
   }
   const approvalMatch = url.pathname.match(/^\/approvals\/([a-f0-9-]+)$/i);
   if (req.method === "POST" && approvalMatch) {
@@ -136,6 +149,13 @@ async function main(): Promise<void> {
   if (HOST !== "127.0.0.1" && HOST !== "::1" && HOST !== "localhost") throw new Error("AIIT API must bind to loopback only.");
   if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error("AIIT_PORT must be between 1024 and 65535.");
   await configureWorkers();
+  if (workersReady) {
+    const queueTimer = setInterval(() => {
+      void workerLoop.tick().catch(error => process.stderr.write("AIIT queue error: " + (error instanceof Error ? error.message : "unknown") + "\n"));
+    }, 5000);
+    queueTimer.unref();
+    void workerLoop.tick().catch(error => process.stderr.write("AIIT queue error: " + (error instanceof Error ? error.message : "unknown") + "\n"));
+  }
   createServer((req, res) => {
     void handle(req, res).catch(error => send(res, 500, { error: error instanceof Error ? error.message : "Internal error." }));
   }).listen(PORT, HOST, () => {
