@@ -1,6 +1,6 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
- signingConfigs { release { storeFile file(System.getenv('AIIT_KEYSTORE_PATH') ?: 'aiit-release.jks'); storePassword System.getenv('AIIT_STORE_PASSWORD'); keyAlias System.getenv('AIIT_KEY_ALIAS'); keyPassword System.getenv('AIIT_KEY_PASSWORD') } }
+ signingConfigs { release { storeFile file(System.getenv('AIIT_KEYSTORE_PATH') ?: 'aiit-release.jks'); storePassword System.getenv('AIIT_STORE_PASSWORD') ?: ''; keyAlias System.getenv('AIIT_KEY_ALIAS') ?: ''; keyPassword System.getenv('AIIT_KEY_PASSWORD') ?: '' } }
  namespace 'com.aiit.owner'
  compileSdk 35
  ndkVersion '27.2.12479018'
