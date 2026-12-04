@@ -1,0 +1,49 @@
+{
+  "runtime": {
+    "id": "llama.cpp-server",
+    "baseUrl": "http://127.0.0.1:8080",
+    "enabled": false,
+    "gpuRequired": false,
+    "notes": "Local CPU inference only. Start llama.cpp server manually after downloading an approved GGUF file. This config does not download weights or start a server."
+  },
+  "models": [
+    {
+      "id": "qwen3-0.6b-instruct-q4",
+      "displayName": "Qwen3-0.6B-Instruct (GGUF Q4)",
+      "upstreamCode": "https://github.com/QwenLM/Qwen3",
+      "weights": "https://huggingface.co/Qwen/Qwen3-0.6B",
+      "license": "Apache-2.0",
+      "quantization": "Q4_K_M recommended starting point",
+      "purpose": "General reasoning, planning, research synthesis, structured drafting",
+      "defaultEnabled": false
+    },
+    {
+      "id": "qwen2.5-coder-0.5b-instruct-q4",
+      "displayName": "Qwen2.5-Coder-0.5B-Instruct (GGUF Q4)",
+      "upstreamCode": "https://github.com/QwenLM/Qwen2.5-Coder",
+      "weights": "https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct",
+      "license": "Apache-2.0",
+      "quantization": "Q4_K_M recommended starting point",
+      "purpose": "Code drafting, code explanation, test generation and code review assistance",
+      "defaultEnabled": false
+    },
+    {
+      "id": "smollm2-360m-instruct-q4",
+      "displayName": "SmolLM2-360M-Instruct (GGUF Q4)",
+      "upstreamCode": "https://github.com/huggingface/smollm",
+      "weights": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct",
+      "license": "Apache-2.0",
+      "quantization": "Q4_K_M recommended starting point",
+      "purpose": "Lightweight classification, extraction, short summaries and routine drafts",
+      "defaultEnabled": false
+    }
+  ],
+  "policy": {
+    "allowRemoteEndpoints": false,
+    "allowPaidFallback": false,
+    "autoDownloadWeights": false,
+    "autoStartRuntime": false,
+    "requireEvaluationBeforeProduction": true,
+    "stopIfModelMissing": true
+  }
+}
