@@ -41,4 +41,28 @@ leadList.innerHTML=d.leads.length?d.leads.map(x=>'<div class="item"><b>'+esc(x.c
 approvalList.innerHTML=d.approvals.length?d.approvals.map(x=>'<div class="item"><b>'+esc(x.kind)+'</b> <span class="pill">'+esc(x.status)+'</span><p>'+esc(x.details)+'</p>'+(x.status==='Pending'?'<div class="actions"><button onclick="decide('+x.id+',\'Approved\')">Approve</button><button onclick="decide('+x.id+',\'Rejected\')">Reject</button></div>':'')+'</div>').join(''):'<div class="empty">No requests.</div>';
 activity.innerHTML=d.activity.length?d.activity.map(x=>'<div class="item">'+esc(x.s)+'<div class="muted">'+esc(x.t)+'</div></div>').join(''):'No activity yet.'}
 render();
+
+function aiEvent(name,data){
+ const state=document.getElementById('aiState'), msg=document.getElementById('aiMessage'), progress=document.getElementById('aiProgress'), answer=document.getElementById('aiAnswer');
+ if(name==='aiProgress'){progress.textContent='Downloading: '+data.percent+'% ('+(data.received/1048576).toFixed(0)+' / '+(data.total/1048576).toFixed(0)+' MB)';}
+ else if(name==='aiStatus'){msg.textContent=data.message;state.textContent='Working…';}
+ else if(name==='aiDownloaded'){state.textContent='Model downloaded';state.className='pill good';msg.textContent='Download complete. SHA-256: '+data.sha256;progress.textContent='';refreshAi();}
+ else if(name==='aiReady'){state.textContent='AI model loaded';state.className='pill good';msg.textContent='AI is ready. Prompts run locally on this phone.';}
+ else if(name==='aiAnswer'){state.textContent='AI response ready';state.className='pill good';msg.textContent='Local inference completed.';answer.textContent=data.text;}
+ else if(name==='aiUnloaded'){state.textContent='Model unloaded';state.className='pill warn';msg.textContent='The model has been unloaded from memory.';}
+ else if(name==='aiError'){state.textContent='AI unavailable';state.className='pill warn';msg.textContent=data.message;alert(data.message);}
+}
+window.onAiEvent=aiEvent;
+function refreshAi(){
+ try{const s=JSON.parse(AiBridge.status()),state=document.getElementById('aiState'),msg=document.getElementById('aiMessage');
+ state.textContent=s.loaded?'AI model loaded':s.downloaded?'Model downloaded — not loaded':'Model not downloaded';state.className='pill '+(s.loaded?'good':'warn');
+ msg.textContent='Available RAM: '+(s.availableRamBytes/1073741824).toFixed(1)+' GB · Runtime '+(s.runtimeSupported?'supported':'not supported on this phone')+(s.downloaded?' · Model file: '+(s.modelBytes/1048576).toFixed(0)+' MB':'');
+ }catch(e){document.getElementById('aiMessage').textContent='AI runtime is available only in the installed Android app.';}
+}
+function downloadAiModel(){if(confirm('Download the approximately 484 MB AI model over your internet connection?'))AiBridge.downloadModel();}
+function loadAiModel(){AiBridge.loadModel();}
+function unloadAiModel(){AiBridge.unloadModel();}
+function askAi(){const p=document.getElementById('aiPrompt').value.trim();if(!p){alert('Enter an instruction first.');return;}document.getElementById('aiAnswer').textContent='AI is working locally…';AiBridge.generate(p);}
+document.querySelector('[data-tab="ai"]').addEventListener('click',refreshAi);
+
 </script></body></html>

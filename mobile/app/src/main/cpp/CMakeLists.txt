@@ -13,7 +13,7 @@ set(GGML_CPU_KLEIDIAI ON CACHE BOOL "" FORCE)
 FetchContent_Declare(llama_cpp
   GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
   GIT_TAG a274a3948fa5c917d54a3f28fe8af74bca513688
-  GIT_SHALLOW FALSE)
+  GIT_SHALLOW FALSE\n  GIT_SUBMODULES_RECURSE TRUE)
 FetchContent_MakeAvailable(llama_cpp)
 add_library(aiit_llm SHARED native-llm.cpp)
 target_compile_features(aiit_llm PRIVATE cxx_std_17)
