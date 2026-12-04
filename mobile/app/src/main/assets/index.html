@@ -91,7 +91,7 @@ function runPublicResearch(){
  const q=document.getElementById('researchQuery').value.trim();
  if(q.length<3){alert('Enter at least 3 characters.');return;}
  const status=document.getElementById('researchStatus'),root=document.getElementById('researchResults');
- status.textContent='Searching Wikipedia and arXiv…';root.textContent='';
+ status.textContent='Searching Wikipedia and arXiv…';root.textContent='';window.lastResearchData=null;document.getElementById('researchSummarizeButton').classList.add('hidden');document.getElementById('researchSummary').textContent='';
  if(!window.ResearchBridge){status.textContent='Research is available in the installed Android app.';return;}
  ResearchBridge.search(q);
 }
@@ -99,7 +99,7 @@ window.lastResearchData=null;
 window.onResearchEvent=function(name,data){
  const status=document.getElementById('researchStatus'),root=document.getElementById('researchResults');
  root.textContent='';
- if(name==='researchError'){status.textContent=data.message||'Research failed.';return;}
+ if(name==='researchError'){status.textContent=data.message||'Research failed.';document.getElementById('researchSummarizeButton').classList.add('hidden');return;}
  if(name!=='researchResults')return;
  window.lastResearchData=data;
  document.getElementById('researchSummarizeButton').classList.toggle('hidden',!(data.sources||[]).length);
