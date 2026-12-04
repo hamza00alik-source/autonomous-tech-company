@@ -1,8 +1,23 @@
 plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android' }
 android {
+ signingConfigs { release { storeFile file(System.getenv('AIIT_KEYSTORE_PATH') ?: 'aiit-release.jks'); storePassword System.getenv('AIIT_STORE_PASSWORD') ?: ''; keyAlias System.getenv('AIIT_KEY_ALIAS') ?: ''; keyPassword System.getenv('AIIT_KEY_PASSWORD') ?: '' } }
  namespace 'com.aiit.owner'
  compileSdk 35
- defaultConfig { applicationId 'com.aiit.owner'; minSdk 23; targetSdk 35; versionCode 1; versionName '0.1.0' }
+ ndkVersion '27.2.12479018'
+ defaultConfig {
+  applicationId 'com.aiit.owner'; minSdk 28; targetSdk 35; versionCode 300; versionName '0.3.0'
+  ndk { abiFilters 'arm64-v8a' }
+  externalNativeBuild {
+   cmake {
+    arguments '-DANDROID_PLATFORM=android-28', '-DGGML_CPU_KLEIDIAI=OFF'
+    cppFlags '-std=c++17 -O3'
+   }
+  }
+ }
+ buildTypes { release { signingConfig signingConfigs.release; minifyEnabled false } }
+ externalNativeBuild { cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' } }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = '17' }
 }
+
+dependencies { implementation 'androidx.core:core-ktx:1.15.0' }

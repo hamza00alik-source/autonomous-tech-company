@@ -11,7 +11,8 @@
     "evaluate:local": "tsx scripts/evaluate-local-model.ts",
     "models:download": "bash scripts/download-models.sh",
     "models:start": "bash scripts/run-cpu-servers.sh",
-    "models:stop": "bash scripts/stop-cpu-servers.sh"
+    "models:stop": "bash scripts/stop-cpu-servers.sh",
+    "company:start": "tsx src/server.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
