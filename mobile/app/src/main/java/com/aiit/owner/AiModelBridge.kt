@@ -108,7 +108,7 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
 
     @JavascriptInterface fun runDepartmentTask(department: String, task: String) {
         val roles = mapOf(
-            "CEO Office" to "You are AIIT's CEO Office analyst. Prioritize strategy, measurable outcomes, risks, and owner approvals.",
+            "CEO Office" to "You are AIIT's CEO Office reporting analyst. Produce a finished owner-facing company status report, not a plan for writing one. Use these headings: Current status; Working and not working; Products and customers; Verified revenue; Completed versus pending; Main blockers and risks; Next actions; Owner approvals needed. State only facts supplied in the task. If data is unavailable, say Not verified. Never invent customers, sales, deployments, integrations, or earnings. Do not describe your thinking process.",
             "Product Research" to "You are AIIT's product research analyst. Compare user problems, evidence, competitors, and opportunity risks. Cite uncertainty.",
             "Product Management" to "You are AIIT's product manager. Turn requests into scoped requirements, priorities, acceptance criteria, and milestones.",
             "Software Engineering" to "You are AIIT's software engineer. Produce practical, secure implementation guidance and testable code suggestions.",
@@ -138,7 +138,8 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
                 emit("aiStatus", JSONObject().put("message", label + " is thinking on this phone…"))
                 val nl = System.lineSeparator()
                 val formatted = "<|im_start|>system" + nl + system + nl + "<|im_end|>" + nl + "<|im_start|>user" + nl + prompt + nl + "<|im_end|>" + nl + "<|im_start|>assistant" + nl
-                val answer = NativeLlm.nativeGenerate(formatted, 160)
+                val rawAnswer = NativeLlm.nativeGenerate(formatted, 256)
+                val answer = finalAnswerOnly(rawAnswer)
                 emit("aiAnswer", JSONObject().put("department", label).put("text", answer))
             } catch (e: Exception) { emit("aiError", JSONObject().put("message", e.message ?: "AI inference failed.")) }
             finally { busy.set(false) }
@@ -147,6 +148,14 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
 
     @JavascriptInterface fun unloadModel() {
         executor.execute { try { NativeLlm.nativeUnloadModel(); loaded = false; emit("aiUnloaded", JSONObject()) } catch (e: Exception) { emit("aiError", JSONObject().put("message", e.message ?: "Unload failed.")) } }
+    }
+
+    private fun finalAnswerOnly(raw: String): String {
+        // Qwen3 may emit an internal <think> block. Never display that block to the owner.
+        var text = raw.replace(Regex("(?is)<think>.*?</think>"), "")
+        text = text.replace(Regex("(?is)<think>.*$"), "")
+        text = text.trim()
+        return if (text.isBlank()) "The model did not produce a finished answer. Please run the task again with a shorter instruction." else text
     }
 
     private fun supported() = android.os.Build.VERSION.SDK_INT >= 28 && android.os.Process.is64Bit() && android.os.Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
