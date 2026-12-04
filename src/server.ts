@@ -6,6 +6,7 @@ import { CompanyLedger } from "./ledger.js";
 import { registerLocalDepartmentWorkers, type LocalCompanyModel } from "./local-company.js";
 import type { DepartmentRoutes } from "./department-workers.js";
 import type { RiskLevel } from "./types.js";
+import { searchPublicSources } from "./public-research.js";
 
 const MAX_BODY = 16_384;
 const HOST = process.env.AIIT_HOST ?? "127.0.0.1";
@@ -86,6 +87,24 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   if (req.method === "GET" && url.pathname === "/audit") {
     const state = await ledger.snapshot();
     return send(res, 200, { audit: state.audit });
+  }
+  if (req.method === "GET" && url.pathname === "/research") {
+    const query = url.searchParams.get("q") ?? "";
+    try {
+      const result = await searchPublicSources(query);
+      return send(res, 200, { ...result, mode: "public-source-discovery", paidServicesUsed: false });
+    } catch (error) {
+      return send(res, 400, { error: error instanceof Error ? error.message : "Research request failed." });
+    }
+  }
+  if (req.method === "GET" && url.pathname === "/integrations") {
+    return send(res, 200, {
+      social: { status: "not_connected", note: "Official OAuth app credentials and owner authorization are required." },
+      storefront: { status: "not_connected", note: "No store account is connected." },
+      payments: { status: "not_connected", note: "No payment processor or verified transaction feed is connected." },
+      customerMessaging: { status: "disabled", note: "No outbound customer messages are sent by this API." },
+      policy: "No sending or publishing before explicit owner approval; no paid fallback."
+    });
   }
   if (req.method === "POST" && url.pathname === "/tasks") {
     if (!ownerAuthorized(req)) return send(res, 401, { error: "Owner token required." });
