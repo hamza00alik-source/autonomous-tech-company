@@ -7,7 +7,7 @@ export interface LocalModelConfig {
 }
 
 export interface LocalGenerateOptions {
-  dataClass: "public" | "non_confidential";
+  dataClass: "public" | "non_confidential" | "confidential";
   systemInstruction?: string;
 }
 
