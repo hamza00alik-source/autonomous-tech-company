@@ -129,7 +129,8 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
                 if (!loaded) throw IllegalStateException("Load the model before running AI tasks.")
                 if (prompt.isBlank() || prompt.length > 4000) throw IllegalArgumentException("Enter a task up to 4,000 characters.")
                 emit("aiStatus", JSONObject().put("message", label + " is thinking on this phone…"))
-                val formatted = "<|im_start|>system\n" + system + "\n<|im_end|>\n<|im_start|>user\n" + prompt + "\n<|im_end|>\n<|im_start|>assistant\n"
+                val nl = System.lineSeparator()
+                val formatted = "<|im_start|>system" + nl + system + nl + "<|im_end|>" + nl + "<|im_start|>user" + nl + prompt + nl + "<|im_end|>" + nl + "<|im_start|>assistant" + nl
                 val answer = NativeLlm.nativeGenerate(formatted, 160)
                 emit("aiAnswer", JSONObject().put("department", label).put("text", answer))
             } catch (e: Exception) { emit("aiError", JSONObject().put("message", e.message ?: "AI inference failed.")) }

@@ -49,7 +49,7 @@ function aiEvent(name,data){
  else if(name==='aiStatus'){msg.textContent=data.message;state.textContent='Working…';}
  else if(name==='aiDownloaded'){state.textContent='Model downloaded';state.className='pill good';msg.textContent='Download complete. SHA-256: '+data.sha256;progress.textContent='';refreshAi();}
  else if(name==='aiReady'){state.textContent='AI model loaded';state.className='pill good';msg.textContent='AI is ready. Prompts run locally on this phone.';}
- else if(name==='aiAnswer'){state.textContent='AI response ready';state.className='pill good';msg.textContent='Local inference completed.';answer.textContent=data.text;const da=document.getElementById('departmentAnswer');if(da&&data.department){da.textContent=data.department+' response:\n\n'+data.text;}}
+ else if(name==='aiAnswer'){state.textContent='AI response ready';state.className='pill good';msg.textContent='Local inference completed.';answer.textContent=data.text;const da=document.getElementById('departmentAnswer');if(da&&data.department){da.textContent=data.department+' response: '+String.fromCharCode(10,10)+data.text;}}
  else if(name==='aiUnloaded'){state.textContent='Model unloaded';state.className='pill warn';msg.textContent='The model has been unloaded from memory.';}
  else if(name==='aiError'){state.textContent='AI unavailable';state.className='pill warn';msg.textContent=data.message;alert(data.message);}
 }
