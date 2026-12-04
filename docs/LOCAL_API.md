@@ -40,18 +40,23 @@ The model servers must be local. The API will fail closed if any configured rout
 | GET | `/health` | Service mode and worker status |
 | GET | `/company/summary` | Task/execution counts and verified revenue status |
 | GET | `/tasks` | Task and execution history |
+| GET | `/queue` | Pending tasks and local worker readiness |
 | GET | `/approvals` | Pending and decided approvals |
 | GET | `/audit` | Append-only audit events |
-| POST | `/tasks` | Create and optionally run a department draft |
+| GET | `/research?q=...` | Free public-source discovery using Wikipedia and arXiv |
+| GET | `/integrations` | Explicit status of social, storefront, payment and messaging connections |
+| POST | `/tasks` | Store a task for background local-worker processing |
 | POST | `/approvals/:id` | Record an owner approval/rejection decision |
 
-All POST requests require `Authorization: Bearer $AIIT_OWNER_TOKEN` and JSON content type. The task endpoint returns a draft report only. Approving an item records the decision; it does not publish, send, pay, or otherwise execute it.
+All POST requests require `Authorization: Bearer $AIIT_OWNER_TOKEN` and JSON content type. The task endpoint stores the task and returns its queue status. The local background worker later creates a draft execution record. Approving an item records the decision; it does not publish, send, pay, or otherwise execute it.
 
 ## Limitations
 
-- This is an in-process API. It has no durable background scheduler or multi-process queue.
+- The local API has a single-process background queue pump. Tasks are persisted before dispatch and processed when all configured local model endpoints are available. It is not a distributed or multi-device queue; failed tasks are recorded and are not automatically retried.
 - The ledger is local JSON and is not suitable for concurrent multi-device operation.
 - Workers use small local models and produce drafts; they are not autonomous agents with tool access.
-- No web research connector, social OAuth, storefront, payment processor, customer acquisition channel, or verified revenue reconciliation is connected.
+- Public-source discovery is available through unauthenticated Wikipedia and arXiv endpoints. It is not a general web search engine, and retrieved text must be checked at source.
+- Social OAuth, storefront, payment processor, customer acquisition channel, and verified revenue reconciliation are not connected. `/integrations` reports these as not connected rather than implying they are live.
+- There is no automated publisher, outbound messaging executor, payment collection, or bank/Payoneer reconciliation.
 - The Android app does not yet call this API. This API currently runs on a Node.js host where local llama.cpp servers are available.
 - A passing build or API test does not prove model quality or physical-device compatibility.
