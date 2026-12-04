@@ -13,6 +13,7 @@ Native Kotlin WebView wrapper around a local-first owner console.
 - On-device Qwen3 0.6B model download with checksum and GGUF validation, model load/unload, and local inference through the native llama.cpp runtime. Model weights are downloaded separately; the app does not silently use paid APIs.
 - Department-specific role prompts using the same loaded local model; this is one model serving multiple roles, not 13 independent agents.
 - Free public-source research in the Research tab using Wikipedia and arXiv, with links to original sources and warnings to verify claims. Research requires internet access; it does not run offline.
+- Optional research synthesis using the on-device model. Retrieved source text is explicitly treated as untrusted evidence; model output still needs human verification.
 
 ## Not implemented
 Embedded AI model inference, background agents, live OAuth integrations, secure token storage, automatic publishing, DMs, checkout, payment processing, order fulfilment, and cloud sync.
