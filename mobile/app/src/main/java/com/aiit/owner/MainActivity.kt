@@ -15,60 +15,36 @@ import org.json.JSONObject
 
 class MainActivity : Activity() {
  private lateinit var web: WebView
+ private lateinit var aiBridge: AiModelBridge
  private var pendingBackup: String? = null
  private val createBackupRequest = 4101
  private val openBackupRequest = 4102
 
  inner class OwnerBridge {
-  @JavascriptInterface
-  fun getDeviceInfo(): String {
+  @JavascriptInterface fun getDeviceInfo(): String {
    val memory = ActivityManager.MemoryInfo()
    (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
    val storage = StatFs(filesDir.absolutePath)
+   val supports = Build.VERSION.SDK_INT >= 28 && android.os.Process.is64Bit() && Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
    return JSONObject().apply {
-    put("manufacturer", Build.MANUFACTURER ?: "Android")
-    put("model", Build.MODEL ?: "Unknown device")
-    put("androidRelease", Build.VERSION.RELEASE ?: "Unknown")
-    put("apiLevel", Build.VERSION.SDK_INT)
-    put("abis", Build.SUPPORTED_ABIS.joinToString(", "))
-    put("is64Bit", android.os.Process.is64Bit())
-    val supportsArm64Llama = Build.VERSION.SDK_INT >= 28 &&
-      android.os.Process.is64Bit() &&
-      Build.SUPPORTED_ABIS.any { it == "arm64-v8a" }
-    put("localLlamaRuntimeSupported", supportsArm64Llama)
-    put("localLlamaRuntimeReason", when {
-      Build.VERSION.SDK_INT < 28 -> "The planned native runtime requires Android 9 (API 28) or newer."
-      !android.os.Process.is64Bit() || Build.SUPPORTED_ABIS.none { it == "arm64-v8a" } ->
-        "The planned native runtime currently targets 64-bit ARM (arm64-v8a) only."
-      else -> "This phone meets the Android version and CPU architecture baseline; memory and speed still need testing."
-    })
-    put("totalRamBytes", memory.totalMem)
-    put("availableRamBytes", memory.availMem)
-    put("availableStorageBytes", storage.availableBytes)
+    put("manufacturer", Build.MANUFACTURER ?: "Android"); put("model", Build.MODEL ?: "Unknown device")
+    put("androidRelease", Build.VERSION.RELEASE ?: "Unknown"); put("apiLevel", Build.VERSION.SDK_INT)
+    put("abis", Build.SUPPORTED_ABIS.joinToString(", ")); put("is64Bit", android.os.Process.is64Bit())
+    put("localLlamaRuntimeSupported", supports)
+    put("localLlamaRuntimeReason", if (supports) "Android version and CPU architecture meet the native runtime baseline." else "The on-device runtime requires Android 9+ and 64-bit ARM (arm64-v8a).")
+    put("totalRamBytes", memory.totalMem); put("availableRamBytes", memory.availMem); put("availableStorageBytes", storage.availableBytes)
    }.toString()
   }
-
-  @JavascriptInterface
-  fun exportBackup(json: String) {
+  @JavascriptInterface fun exportBackup(json: String) {
    pendingBackup = json
    runOnUiThread {
-    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-     addCategory(Intent.CATEGORY_OPENABLE)
-     type = "application/json"
-     putExtra(Intent.EXTRA_TITLE, "aiit-backup.json")
-    }
+    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"; putExtra(Intent.EXTRA_TITLE, "aiit-backup.json") }
     startActivityForResult(intent, createBackupRequest)
    }
   }
-
-  @JavascriptInterface
-  fun importBackup() {
+  @JavascriptInterface fun importBackup() {
    runOnUiThread {
-    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-     addCategory(Intent.CATEGORY_OPENABLE)
-     type = "application/json"
-     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type = "application/json"; addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     startActivityForResult(intent, openBackupRequest)
    }
   }
@@ -77,20 +53,18 @@ class MainActivity : Activity() {
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
   web = WebView(this)
-  web.settings.javaScriptEnabled = true
-  web.settings.domStorageEnabled = true
-  web.settings.allowFileAccess = true
-  web.settings.allowContentAccess = false
-  web.settings.allowFileAccessFromFileURLs = false
-  web.settings.allowUniversalAccessFromFileURLs = false
+  web.settings.javaScriptEnabled = true; web.settings.domStorageEnabled = true
+  web.settings.allowFileAccess = true; web.settings.allowContentAccess = false
+  web.settings.allowFileAccessFromFileURLs = false; web.settings.allowUniversalAccessFromFileURLs = false
   web.addJavascriptInterface(OwnerBridge(), "AndroidBridge")
+  aiBridge = AiModelBridge(this) { name, payload ->
+   runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onAiEvent && window.onAiEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) }
+  }
+  web.addJavascriptInterface(aiBridge, "AiBridge")
   web.webViewClient = object : WebViewClient() {
    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
     val uri = request.url
-    if (uri.scheme == "https" || uri.scheme == "http") {
-     startActivity(Intent(Intent.ACTION_VIEW, uri))
-     return true
-    }
+    if (uri.scheme == "https" || uri.scheme == "http") { startActivity(Intent(Intent.ACTION_VIEW, uri)); return true }
     return true
    }
   }
@@ -98,38 +72,27 @@ class MainActivity : Activity() {
   web.loadUrl("file:///android_asset/index.html")
  }
 
- @Deprecated("Deprecated in Android API; retained for broad device compatibility")
+ @Deprecated("Deprecated for broad device compatibility")
  override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
   super.onActivityResult(requestCode, resultCode, data)
-  if (resultCode != RESULT_OK || data?.data == null) {
-   pendingBackup = null
-   return
-  }
+  if (resultCode != RESULT_OK || data?.data == null) { pendingBackup = null; return }
   val uri: Uri = data.data!!
   when (requestCode) {
    createBackupRequest -> {
     val json = pendingBackup ?: return
-    try {
-     contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Backup saved successfully.';", null)
-    } catch (_: Exception) {
-     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not save backup. Please try again.';", null)
-    } finally {
-     pendingBackup = null
-    }
+    try { contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }; web.evaluateJavascript("document.getElementById('backupStatus').textContent='Backup saved successfully.';", null) }
+    catch (_: Exception) { web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not save backup. Please try again.';", null) }
+    finally { pendingBackup = null }
    }
    openBackupRequest -> {
-    try {
-     val json = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
-     web.evaluateJavascript("window.importBackupFromNative(${JSONObject.quote(json)});", null)
-    } catch (_: Exception) {
-     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not read this backup file.';", null)
-    }
+    try { val json = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""; web.evaluateJavascript("window.importBackupFromNative(" + JSONObject.quote(json) + ");", null) }
+    catch (_: Exception) { web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not read this backup file.';", null) }
    }
   }
  }
 
  override fun onDestroy() {
+  if (::aiBridge.isInitialized) aiBridge.unloadModel()
   if (::web.isInitialized) web.destroy()
   super.onDestroy()
  }
