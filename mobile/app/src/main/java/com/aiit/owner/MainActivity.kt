@@ -8,6 +8,9 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
+import android.webkit.JsResult
+import android.webkit.WebChromeClient
+import android.app.AlertDialog
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -61,6 +64,20 @@ class MainActivity : Activity() {
    runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onAiEvent && window.onAiEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) }
   }
   web.addJavascriptInterface(aiBridge, "AiBridge")
+  web.webChromeClient = object : WebChromeClient() {
+   override fun onJsAlert(view: WebView, url: String, message: String, result: JsResult): Boolean {
+    AlertDialog.Builder(this@MainActivity).setMessage(message).setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+     .setOnCancelListener { result.cancel() }.show()
+    return true
+   }
+   override fun onJsConfirm(view: WebView, url: String, message: String, result: JsResult): Boolean {
+    AlertDialog.Builder(this@MainActivity).setMessage(message)
+     .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+     .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+     .setOnCancelListener { result.cancel() }.show()
+    return true
+   }
+  }
   web.webViewClient = object : WebViewClient() {
    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
     val uri = request.url
