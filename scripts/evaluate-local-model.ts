@@ -1,7 +1,7 @@
 import { LocalLlamaCppClient } from "../src/providers/llama-cpp-local.js";
 
-const baseUrl = process.env.AIIT_LOCAL_MODEL_URL ?? "http://127.0.0.1:8080";
-const model = process.env.AIIT_LOCAL_MODEL_NAME ?? "aiit-local";
+const baseUrl = process.env.AIIT_LOCAL_MODEL_URL ?? "http://127.0.0.1:8081";
+const model = process.env.AIIT_LOCAL_MODEL_NAME ?? "qwen3-0.6b-instruct-q4";
 const client = new LocalLlamaCppClient({
   enabled: true, baseUrl, model, maxOutputTokens: 160, timeoutMs: 120_000
 });
@@ -26,5 +26,5 @@ for (const check of checks) {
     console.error(JSON.stringify({ id: check.id, passed: false, error: error instanceof Error ? error.message : String(error) }));
   }
 }
-console.log(JSON.stringify({ model, passed, total: checks.length, score: passed / checks.length }));
+console.log(JSON.stringify({ model, baseUrl, passed, total: checks.length, score: passed / checks.length }));
 if (passed !== checks.length) process.exitCode = 1;
