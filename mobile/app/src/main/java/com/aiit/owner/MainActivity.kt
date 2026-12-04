@@ -19,6 +19,7 @@ import org.json.JSONObject
 class MainActivity : Activity() {
  private lateinit var web: WebView
  private lateinit var aiBridge: AiModelBridge
+ private lateinit var appUpdater: AppUpdater
  private var pendingBackup: String? = null
  private val createBackupRequest = 4101
  private val openBackupRequest = 4102
@@ -60,6 +61,8 @@ class MainActivity : Activity() {
   web.settings.allowFileAccess = true; web.settings.allowContentAccess = false
   web.settings.allowFileAccessFromFileURLs = false; web.settings.allowUniversalAccessFromFileURLs = false
   web.addJavascriptInterface(OwnerBridge(), "AndroidBridge")
+  appUpdater = AppUpdater(this) { name, payload -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onUpdateEvent && window.onUpdateEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) } }
+  web.addJavascriptInterface(appUpdater, "UpdateBridge")
   aiBridge = AiModelBridge(this) { name, payload ->
    runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.onAiEvent && window.onAiEvent(" + JSONObject.quote(name) + "," + payload.toString() + ")", null) }
   }
@@ -109,6 +112,7 @@ class MainActivity : Activity() {
  }
 
  override fun onDestroy() {
+  if (::appUpdater.isInitialized) appUpdater.close()
   if (::aiBridge.isInitialized) aiBridge.unloadModel()
   if (::web.isInitialized) web.destroy()
   super.onDestroy()
