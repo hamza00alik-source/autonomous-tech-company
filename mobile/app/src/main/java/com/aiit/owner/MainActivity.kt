@@ -2,13 +2,47 @@ package com.aiit.owner
 
 import android.app.Activity
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import org.json.JSONObject
 
 class MainActivity : Activity() {
  private lateinit var web: WebView
+ private var pendingBackup: String? = null
+ private val createBackupRequest = 4101
+ private val openBackupRequest = 4102
+
+ inner class OwnerBridge {
+  @JavascriptInterface
+  fun exportBackup(json: String) {
+   pendingBackup = json
+   runOnUiThread {
+    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+     addCategory(Intent.CATEGORY_OPENABLE)
+     type = "application/json"
+     putExtra(Intent.EXTRA_TITLE, "aiit-backup.json")
+    }
+    startActivityForResult(intent, createBackupRequest)
+   }
+  }
+
+  @JavascriptInterface
+  fun importBackup() {
+   runOnUiThread {
+    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+     addCategory(Intent.CATEGORY_OPENABLE)
+     type = "application/json"
+     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    startActivityForResult(intent, openBackupRequest)
+   }
+  }
+ }
+
  override fun onCreate(savedInstanceState: Bundle?) {
   super.onCreate(savedInstanceState)
   web = WebView(this)
@@ -18,6 +52,7 @@ class MainActivity : Activity() {
   web.settings.allowContentAccess = false
   web.settings.allowFileAccessFromFileURLs = false
   web.settings.allowUniversalAccessFromFileURLs = false
+  web.addJavascriptInterface(OwnerBridge(), "AndroidBridge")
   web.webViewClient = object : WebViewClient() {
    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
     val uri = request.url
@@ -31,5 +66,40 @@ class MainActivity : Activity() {
   setContentView(web)
   web.loadUrl("file:///android_asset/index.html")
  }
- override fun onDestroy() { if (::web.isInitialized) web.destroy(); super.onDestroy() }
+
+ @Deprecated("Deprecated in Android API; retained for broad device compatibility")
+ override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+  super.onActivityResult(requestCode, resultCode, data)
+  if (resultCode != RESULT_OK || data?.data == null) {
+   pendingBackup = null
+   return
+  }
+  val uri: Uri = data.data!!
+  when (requestCode) {
+   createBackupRequest -> {
+    val json = pendingBackup ?: return
+    try {
+     contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Backup saved successfully.';", null)
+    } catch (_: Exception) {
+     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not save backup. Please try again.';", null)
+    } finally {
+     pendingBackup = null
+    }
+   }
+   openBackupRequest -> {
+    try {
+     val json = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+     web.evaluateJavascript("window.importBackupFromNative(${JSONObject.quote(json)});", null)
+    } catch (_: Exception) {
+     web.evaluateJavascript("document.getElementById('backupStatus').textContent='Could not read this backup file.';", null)
+    }
+   }
+  }
+ }
+
+ override fun onDestroy() {
+  if (::web.isInitialized) web.destroy()
+  super.onDestroy()
+ }
 }
