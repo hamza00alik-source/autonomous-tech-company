@@ -17,6 +17,10 @@ Embedded AI model inference, background agents, live OAuth integrations, secure 
 ## Local AI hardware policy
 Do not download or start all three mapped models on a phone at once. First inspect device diagnostics, then test one small CPU model with a short prompt and monitor memory, latency, temperature and battery. Device diagnostics are screening indicators, not a benchmark or guarantee. The model server adapter in the TypeScript backend currently expects a loopback llama.cpp server; that server is not bundled into this APK.
 
+The owner console itself remains installable from Android 6.0 (API 23). The planned native llama.cpp Android runtime has a narrower initial target: 64-bit ARM (`arm64-v8a`) and Android 9 (API 28) or newer, following the upstream Android build guidance. Older Android versions and 32-bit-only phones can still use the owner console, but must not be reported as supported for this native local-model runtime. See the [upstream llama.cpp Android guide](https://github.com/ggml-org/llama.cpp/blob/master/docs/android.md) and [Android build options](https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md).
+
+The device check now reports this runtime architecture/version gate separately from RAM. Passing the gate does not mean the model is installed, that inference works, or that the device can sustain background agents.
+
 The Infinix X688B device family is commonly reported with a MediaTek Helio G35 and 3–4 GB RAM, depending on variant. That class of hardware should be treated as limited: no multi-model concurrency or always-on agents should be assumed. Confirm the exact RAM/ABI in the app before selecting a runtime.
 
 ## Data and safety
