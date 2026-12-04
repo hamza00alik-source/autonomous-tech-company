@@ -18,7 +18,9 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
     @Volatile private var loaded = false
     private val modelsDir = File(context.filesDir, "models").apply { mkdirs() }
     private val modelFile = File(modelsDir, "qwen3-0.6b-q4_k_m.gguf")
-    private val modelUrl = "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf"
+    // QuantFactory publishes this exact Q4_K_M file and its SHA-256 is published on the model file page.
+    private val modelUrl = "https://huggingface.co/QuantFactory/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B.Q4_K_M.gguf?download=true"
+    private val expectedSha256 = "7af3fdf842f87b24672f8a7f1dd50404043f0bfb71093ff91c31d2b49df4631d"
 
     @JavascriptInterface fun status(): String {
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -45,9 +47,10 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
                 connection = (URL(modelUrl).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 20_000; readTimeout = 60_000; instanceFollowRedirects = true
                     setRequestProperty("User-Agent", "AIIT-Owner/0.1")
+                    setRequestProperty("Accept", "application/octet-stream")
                 }
                 connection.connect()
-                if (connection.responseCode !in 200..299) throw IllegalStateException("Model download failed: HTTP " + connection.responseCode)
+                if (connection.responseCode !in 200..299) throw IllegalStateException("Model host returned HTTP " + connection.responseCode + ". Check your connection and try again.")
                 val total = connection.contentLengthLong
                 connection.inputStream.use { input ->
                     FileOutputStream(temp).use { output ->
@@ -58,16 +61,19 @@ class AiModelBridge(private val context: Context, private val emit: (String, JSO
                             if (n < 0) break
                             output.write(buffer, 0, n); count += n
                             if (total > 0) emit("aiProgress", JSONObject().put("received", count).put("total", total).put("percent", (count * 100 / total).toInt()))
+                            else emit("aiProgress", JSONObject().put("received", count).put("total", 0).put("percent", -1))
                         }
                         output.fd.sync()
                     }
                 }
                 if (temp.length() < 100_000_000L) throw IllegalStateException("Downloaded file is too small to be a valid model.")
+                val actualSha256 = sha256(temp)
+                if (!actualSha256.equals(expectedSha256, ignoreCase = true)) throw IllegalStateException("Model integrity check failed. The downloaded file did not match the trusted SHA-256 checksum.")
                 val magic = ByteArray(4)
                 temp.inputStream().use { if (it.read(magic) != 4 || String(magic, Charsets.US_ASCII) != "GGUF") throw IllegalStateException("The downloaded file is not a GGUF model.") }
                 if (modelFile.exists()) modelFile.delete()
                 if (!temp.renameTo(modelFile)) throw IllegalStateException("Could not move the downloaded model into private storage.")
-                emit("aiDownloaded", JSONObject().put("bytes", modelFile.length()).put("sha256", sha256(modelFile)))
+                emit("aiDownloaded", JSONObject().put("bytes", modelFile.length()).put("sha256", actualSha256))
             } catch (e: Exception) {
                 temp.delete()
                 emit("aiError", JSONObject().put("message", e.message ?: "Model download failed."))
