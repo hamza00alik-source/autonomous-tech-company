@@ -1,6 +1,9 @@
 package com.aiit.owner
 
 import android.app.Activity
+import android.app.ActivityManager
+import android.os.Build
+import android.os.StatFs
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -17,6 +20,24 @@ class MainActivity : Activity() {
  private val openBackupRequest = 4102
 
  inner class OwnerBridge {
+  @JavascriptInterface
+  fun getDeviceInfo(): String {
+   val memory = ActivityManager.MemoryInfo()
+   (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+   val storage = StatFs(filesDir.absolutePath)
+   return JSONObject().apply {
+    put("manufacturer", Build.MANUFACTURER ?: "Android")
+    put("model", Build.MODEL ?: "Unknown device")
+    put("androidRelease", Build.VERSION.RELEASE ?: "Unknown")
+    put("apiLevel", Build.VERSION.SDK_INT)
+    put("abis", Build.SUPPORTED_ABIS.joinToString(", "))
+    put("is64Bit", android.os.Process.is64Bit())
+    put("totalRamBytes", memory.totalMem)
+    put("availableRamBytes", memory.availMem)
+    put("availableStorageBytes", storage.availableBytes)
+   }.toString()
+  }
+
   @JavascriptInterface
   fun exportBackup(json: String) {
    pendingBackup = json
