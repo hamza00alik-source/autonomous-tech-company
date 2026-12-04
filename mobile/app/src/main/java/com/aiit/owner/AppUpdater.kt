@@ -62,7 +62,7 @@ class AppUpdater(private val activity: Activity, private val emit: (String, JSON
                 val installed = activity.packageManager.getPackageInfo(activity.packageName, 0)
                 val installedCode = if (Build.VERSION.SDK_INT >= 28) installed.longVersionCode else installed.versionCode.toLong()
                 val tag = release.optString("tag_name", "")
-                val releaseCode = tag.removePrefix("v").substringBefore(".").toLongOrNull() ?: -1L
+                val parts = tag.removePrefix("v").split(".").mapNotNull { it.toLongOrNull() }; val releaseCode = if (parts.size >= 3) parts[0] * 10000L + parts[1] * 100L + parts[2] else -1L
                 val data = JSONObject().put("tag", tag).put("currentVersion", installed.versionName ?: "")
                     .put("currentVersionCode", installedCode).put("htmlUrl", release.optString("html_url"))
                 if (releaseCode > installedCode) emit("updateAvailable", data)
