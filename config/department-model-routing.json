@@ -1,0 +1,24 @@
+{
+  "defaultEnabled": false,
+  "routes": {
+    "ceo-office": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "planning-and-prioritization"},
+    "product-research": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "evidence-synthesis"},
+    "product-management": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "requirements-and-roadmaps"},
+    "software-engineering": {"primary": "qwen2.5-coder-0.5b-instruct-q4", "taskProfile": "code-generation-and-explanation"},
+    "ai-research": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "model-evaluation-and-research"},
+    "quality-assurance": {"primary": "qwen2.5-coder-0.5b-instruct-q4", "taskProfile": "test-design-and-defect-analysis"},
+    "cybersecurity": {"primary": "qwen2.5-coder-0.5b-instruct-q4", "taskProfile": "defensive-code-review-and-threat-modeling"},
+    "marketing-growth": {"primary": "smollm2-360m-instruct-q4", "taskProfile": "drafting-and-content-classification"},
+    "sales-distribution": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "product-positioning-and-listing-drafts"},
+    "customer-support": {"primary": "smollm2-360m-instruct-q4", "taskProfile": "support-draft-and-classification"},
+    "finance": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "arithmetic-assisted-report-drafting"},
+    "operations": {"primary": "smollm2-360m-instruct-q4", "taskProfile": "workflow-summaries-and-checklists"},
+    "legal-compliance": {"primary": "qwen3-0.6b-instruct-q4", "taskProfile": "public-rule-research-drafts-only"}
+  },
+  "guardrails": [
+    "These are proposed routing defaults, not evidence that models are downloaded or running.",
+    "Small models must not make final legal, financial, security, or customer-commitment decisions.",
+    "All generated output requires validation appropriate to its risk.",
+    "No external messages, publishing, spending, refunds, or production/security changes without owner approval."
+  ]
+}
