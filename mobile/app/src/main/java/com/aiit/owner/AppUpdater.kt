@@ -32,7 +32,7 @@ class AppUpdater(private val activity: Activity, private val emit: (String, JSON
     init {
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= 33) activity.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") activity.registerReceiver(receiver, filter)
+        else activity.registerReceiver(receiver, filter)
     }
 
     @JavascriptInterface
@@ -78,6 +78,11 @@ class AppUpdater(private val activity: Activity, private val emit: (String, JSON
         activity.runOnUiThread {
             try {
                 val url = latestApkUrl ?: error("Check for updates first.")
+                val existingApk = File(activity.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "AIIT-update.apk")
+                if (existingApk.isFile && existingApk.length() > 1_000_000L) {
+                    installDownloadedApk()
+                    return@runOnUiThread
+                }
                 val request = DownloadManager.Request(Uri.parse(url))
                     .setTitle("AIIT app update")
                     .setDescription("Downloading the latest AIIT APK")
