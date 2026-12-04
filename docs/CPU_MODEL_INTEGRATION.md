@@ -1,53 +1,40 @@
 # CPU-only model integration
 
-**Status:** integration code and routing catalogue added; model weights are not bundled, downloaded, or running yet.
+**Status:** the local adapter, model catalogue, department worker factory, download helper, smoke evaluator and optional CPU LoRA script are in the repository. Weights are not bundled or downloaded, no inference server is running, and no trained AIIT adapter exists yet.
 
 ## Selected model set
 
-All three candidates are compact and have Apache-2.0 model licenses in their official model cards. Confirm the exact license file for the exact checkpoint/quantization before commercial distribution.
-
 | Department work | Model | Why selected |
 |---|---|---|
-| General planning, research, product management, AI research, sales, finance, legal/compliance drafting | Qwen3-0.6B-Instruct | Compact general instruction model; shared by multiple departments |
+| General planning, research, product management, AI research, sales, finance, legal/compliance drafting | Qwen3-0.6B-Instruct | Compact general instruction model |
 | Software engineering, QA, defensive security code review | Qwen2.5-Coder-0.5B-Instruct | Code-specialized small model |
-| Marketing drafts, support classification, operations summaries | SmolLM2-360M-Instruct | Small model for lightweight text tasks |
+| Marketing drafts, support classification, operations summaries | SmolLM2-360M-Instruct | Compact model for lightweight text tasks |
 
-The exact 13 department routes are in `config/department-model-routing.json`; model metadata and upstream sources are in `config/local-models.json`.
+The exact 13 department routes are in `config/department-model-routing.json`. Exact GGUF repositories and filenames are in `config/local-models.json` and `docs/MODEL_OPERATIONS.md`.
 
 ## Upstream source projects
 
-- Qwen3 model code: https://github.com/QwenLM/Qwen3
-- Qwen3-0.6B weights: https://huggingface.co/Qwen/Qwen3-0.6B
-- Qwen2.5-Coder model code: https://github.com/QwenLM/Qwen2.5-Coder
-- Qwen2.5-Coder-0.5B-Instruct weights: https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct
-- SmolLM training/inference code: https://github.com/huggingface/smollm
-- SmolLM2-360M-Instruct weights: https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct
+- Qwen3: https://github.com/QwenLM/Qwen3
+- Qwen2.5-Coder: https://github.com/QwenLM/Qwen2.5-Coder
+- SmolLM: https://github.com/huggingface/smollm
 - CPU inference runtime: https://github.com/ggml-org/llama.cpp
 
-## Why we do not copy whole upstream repositories or weights into this repo
+We integrate model artifacts and runtime interfaces rather than copying entire upstream repositories. This avoids unrelated code, duplicated dependencies and license/attribution problems. Keep upstream notices and verify exact checkpoint and conversion terms before commercial distribution.
 
-Model source code, model weights, tokenizer files and quantized conversions are separate artifacts. Copying every upstream repository into AIIT would add large amounts of unrelated training code and create license/attribution and update obligations. Instead, AIIT records the exact upstream source, checkpoint and license, and uses the upstream runtime as a separately installed dependency. Do not commit model weights or generated customer data to Git.
+## Setup
 
-## CPU setup (manual; no GPU required)
+Follow [Model Operations](MODEL_OPERATIONS.md) for exact quantized GGUF downloads, CPU server commands, worker registration and smoke evaluation. The three Q4_K_M files total approximately 1.25 GB, excluding runtime overhead and caches.
 
-1. Install/build llama.cpp for CPU using its official instructions: https://github.com/ggml-org/llama.cpp
-2. Obtain a GGUF conversion/quantization of one of the approved checkpoints. Verify its provenance and license; prefer Q4_K_M as a first low-memory experiment.
-3. Keep the model file outside the Git repository, for example under a local `models/` directory.
-4. Start the llama.cpp OpenAI-compatible server bound to loopback only, using the model file and a local port such as 8080.
-5. Configure the matching model alias in the local runtime, then explicitly enable it. The repository default is disabled.
-6. Run `npm run check`, then test with public, non-confidential prompts only.
+The adapter in `src/providers/llama-cpp-local.ts` accepts only HTTP loopback endpoints, is opt-in, limits prompt/output sizes and has no remote or paid fallback. Keep the server bound to 127.0.0.1.
 
-Example server command (replace the path with the verified GGUF file):
-```bash
-./llama-server -m ./models/approved-model.gguf --host 127.0.0.1 --port 8080
-```
+## Fine-tuning
 
-The TypeScript adapter in `src/providers/llama-cpp-local.ts` calls only `http://localhost`, `http://127.0.0.1`, or `http://[::1]` over HTTP. It is disabled by default, refuses remote endpoints, limits prompt/output sizes, and has no remote or paid fallback.
+See [training/README.md](../training/README.md). A CPU-only LoRA training script is included for Qwen2.5-Coder-0.5B-Instruct using Hugging Face Transformers and PEFT. It is optional, may be extremely slow and memory-intensive, and has not been run in CI. Use only rights-cleared data and evaluate on a held-out set. A trained adapter is not automatically deployed.
 
-## Limitations and safety
+## Limitations
 
-- CPU inference is supported, but speed depends on CPU instruction support, RAM, context length and quantization. A model being CPU-compatible does not mean it will be fast.
-- Fine-tuning is a separate workload. CPU LoRA/QLoRA is possible for small experiments but can be very slow and memory-limited; this integration does not claim to train any model.
-- Small models are not trusted for final legal advice, financial decisions, security approvals, or customer commitments. Human review remains mandatory.
-- This is an adapter and routing foundation, not evidence that model weights are installed or that the company has a live AI workforce.
-- No cloud provider, paid API, paid fallback, automatic download, or automatic runtime startup is enabled.
+- CPU inference speed depends on CPU architecture, RAM, context length and quantization.
+- CPU fine-tuning can take hours or days and may exceed a low-memory machine.
+- Small models are not trusted for final legal advice, financial decisions, security approvals or customer commitments.
+- Workers have no external communication, publishing, payment, shell or deployment tools.
+- No model weights, running server, trained AIIT model, active workforce or revenue are claimed.
