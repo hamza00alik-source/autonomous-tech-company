@@ -65,9 +65,13 @@ jobs:
           if [[ "$GITHUB_REF" == refs/heads/release/* ]]; then TAG="${GITHUB_REF_NAME#release/}"; fi
           cp "mobile/app/build/outputs/apk/release/app-release.apk" "$RUNNER_TEMP/AIIT.apk"
           test -s "$RUNNER_TEMP/AIIT.apk"
-          gh release create "$TAG" "$RUNNER_TEMP/AIIT.apk" \
-            --title "AIIT $TAG" \
-            --notes "Official signed AIIT Android update. Install through AIIT's App update screen or download AIIT.apk."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/AIIT.apk" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/AIIT.apk" \
+              --title "AIIT $TAG" \
+              --notes "Official signed AIIT Android update. Install through AIIT's App update screen or download AIIT.apk."
+          fi
       - name: Remove signing key from runner
         if: always()
         run: rm -f mobile/aiit-release.jks
