@@ -56,7 +56,7 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$AAPT"
-          "$AAPT" dump badging "$APK" | grep -F "package: name='com.aiit.owner' versionCode='302' versionName='0.3.2'"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.aiit.owner' versionCode='303' versionName='0.3.3'"
       - name: Publish APK release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +70,7 @@ jobs:
           else
             gh release create "$TAG" "$RUNNER_TEMP/AIIT.apk" \
               --title "AIIT $TAG" \
-              --notes "Official signed AIIT Android update. Install through AIIT's App update screen or download AIIT.apk."
+              --notes "Official signed AIIT Android v0.3.3 update fixing Android owner-console button JavaScript parsing. Install through AIIT's App update screen or download AIIT.apk."
           fi
       - name: Remove signing key from runner
         if: always()
