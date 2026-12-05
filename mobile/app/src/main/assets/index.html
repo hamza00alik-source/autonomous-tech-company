@@ -58,7 +58,8 @@ function updateEvent(name,data){
 window.onUpdateEvent=updateEvent;
 function checkAppUpdate(){if(!window.UpdateBridge){updateEvent('updateError',{message:'The updater is available in the installed Android app.'});return;}updateEvent('updateDownloading',{message:'Checking official AIIT releases…'});UpdateBridge.checkForUpdates();}
 function downloadAppUpdate(){if(window.UpdateBridge)UpdateBridge.downloadAndInstall();}
-\nfunction aiEvent(name,data){
+
+function aiEvent(name,data){
  const state=document.getElementById('aiState'), msg=document.getElementById('aiMessage'), progress=document.getElementById('aiProgress'), answer=document.getElementById('aiAnswer');
  if(name==='aiProgress'){progress.textContent='Downloading: '+(data.percent===undefined?'':data.percent+'% · ')+(data.received/1048576).toFixed(0)+' MB'+(data.total>0?' / '+(data.total/1048576).toFixed(0)+' MB':' received');}
  else if(name==='aiStatus'){msg.textContent=data.message;state.textContent='Working…';}
