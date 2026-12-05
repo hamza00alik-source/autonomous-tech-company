@@ -20,14 +20,14 @@ CEO Office; Product Research; Product Management; Software Engineering; AI Resea
 Departments are logical responsibilities, not separately deployed agents.
 
 ## Android owner app
-The Android owner console is in the mobile directory. It provides local brand setup, social account signup links, campaign drafts, a lead/sales register, owner approval records, JSON backup/restore through Android's document picker, and local device-readiness diagnostics. It does not yet include connected social OAuth, automated publishing, outbound messaging, payments, or cloud sync. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
+The Android app includes on-device Qwen3 inference after a one-time model download, department role prompts, free public-source research from Wikipedia and arXiv with optional on-device synthesis, local brand setup, campaign drafts, lead/sales records, approval records, backup/restore, and device diagnostics. Manual sales amounts are owner-entered and unverified. Connected social OAuth, automated publishing, outbound messaging, payment processing, verified revenue reconciliation, and cloud sync are not connected. Account signup and verification remain owner-controlled. A channel is not connected until an official OAuth integration is implemented and verified. See docs/ANDROID_OWNER_APP.md.
 
 ## CPU model system
 See docs/CPU_MODEL_INTEGRATION.md, docs/MODEL_OPERATIONS.md, docs/DEPARTMENT_WORKERS.md and training/README.md. Three compact model families are mapped across departments. All remain disabled until configured; model weights are not in Git.
 
 ## Verified status
-- Android owner-console source: merged to main; APK build and artifact verified. The app is a debug test build, not a Play Store release.
-- Local model adapter and worker registry: implemented; weights not downloaded and inference not benchmarked.
+- Android owner app: native local AI and public-source research are implemented; APK release 0.3.2 is being built and must pass signed artifact verification. Physical-device testing is still required.
+- Local TypeScript API: single-process background queue and department worker registry are implemented; model endpoints must be configured locally. These backend workers are not connected to the Android app.
 - Active autonomous workers: none verified.
 - Live social accounts connected: none.
 - Product released: none.
